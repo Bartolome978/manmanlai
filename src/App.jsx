@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import decks from './data/decks.js'
+import { canSpeak, speak } from './audio.js'
 import { loadLastDeckId, loadProgress, saveLastDeckId, saveProgress } from './storage.js'
 import './App.css'
 
@@ -54,7 +55,7 @@ export default function App() {
   const knownIn = (list) => list.filter((w) => progress[w.id] === 'known').length
   const knownCount = knownIn(words)
   const learntWords = words.filter((w) => progress[w.id] === 'known')
-  const learningWords = words.filter((w) => progress[w.id] !== 'learning')
+  const learningWords = words.filter((w) => progress[w.id] !== 'known')
 
   function mark(status) {
     setProgress({ ...progress, [card.id]: status })
@@ -190,6 +191,8 @@ export default function App() {
                 </div>
               </button>
 
+              <div className="card-tools">
+
               <button
                 className={`pinyin-toggle ${showPinyin ? 'on' : ''}`}
                 onClick={() => setShowPinyin(!showPinyin)}
@@ -198,6 +201,14 @@ export default function App() {
                 <span className="pinyin-toggle-icon">拼</span>
                 {showPinyin ? 'Hide pinyin' : 'Show pinyin'}
               </button>
+
+              {canSpeak() && (
+                  <button className="pinyin-toggle" onClick={() => speak(card)}>
+                    <span className="pinyin-toggle-icon">🔊</span>
+                    Listen
+                  </button>
+                )}
+              </div>
 
               <div className="actions">
                 <button className="secondary" onClick={() => mark('learning')} disabled={!flipped}>
@@ -236,6 +247,7 @@ export default function App() {
                             <span className="vocab-hanzi">{w.hanzi}</span>
                             <span className="vocab-pinyin">{w.pinyin}</span>
                             <span className="vocab-english">{w.english}</span>
+                            <button className="vocab-speak" onClick={() => speak(w)} aria-label={`Play ${w.hanzi}`}>🔊</button>
                           </li>
                         ))}
                       </ul>
@@ -251,6 +263,7 @@ export default function App() {
                             <span className="vocab-hanzi">{w.hanzi}</span>
                             <span className="vocab-pinyin">{w.pinyin}</span>
                             <span className="vocab-english">{w.english}</span>
+                            <button className="vocab-speak" onClick={() => speak(w)} aria-label={`Play ${w.hanzi}`}>🔊</button>
                           </li>
                         ))}
                       </ul>
