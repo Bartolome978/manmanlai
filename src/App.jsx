@@ -54,7 +54,7 @@ export default function App() {
   const knownIn = (list) => list.filter((w) => progress[w.id] === 'known').length
   const knownCount = knownIn(words)
   const learntWords = words.filter((w) => progress[w.id] === 'known')
-  const learningWords = words.filter((w) => progress[w.id] !== 'learning')
+  const learningWords = words.filter((w) => progress[w.id] !== 'known')
 
   function mark(status) {
     setProgress({ ...progress, [card.id]: status })
