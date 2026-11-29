@@ -102,3 +102,24 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+.reading-back {
+  align-self: flex-start;
+  padding: 6px 0;
+  font: inherit;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.reading-empty {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.deck-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

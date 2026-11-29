@@ -19,3 +19,6 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Personal-use textbook texts (copyrighted, and this repo is public). Never commit.
+src/data/local/

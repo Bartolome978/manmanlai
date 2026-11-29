@@ -1,128 +1,98 @@
-import { useEffect, useRef, useState } from 'react'
-import reading, { glossary } from './data/reading.js'
+import { useState } from 'react'
+import story, { glossary as storyGlossary } from './data/reading.js'
+import textbookTexts from './data/textbook.js'
+import TextReader from './TextReader.jsx'
 import './Reading.css'
 
-const POPUP_WIDTH = 240
-
-// Keeps punctuation on the same line as its word, so a line never starts with '。'.
-// Returns groups of tokens: an opening quote joins the word after it,
-// all other punctuation joins the word before it.
-function toChunks(paragraph) {
-  const chunks = []
-  let opening = []
-  for (const token of paragraph.split('|')) {
-    if (token === '“') opening.push(token)
-    else if (glossary[token] || chunks.length === 0) {
-      chunks.push([...opening, token])
-      opening = []
-    } else chunks[chunks.length - 1].push(token)
-  }
-  return chunks
+const storyText = {
+  ...story,
+  glossary: storyGlossary,
+  paragraphs: story.paragraphs.map((p) => p.split('|')),
 }
 
-const paragraphs = reading.paragraphs.map(toChunks)
+// A big button in a menu. It reuses the look of the deck list.
+function MenuItem({ label, title, english, ...props }) {
+  return (
+    <button type="button" className="deck-item" {...props}>
+      <span className="deck-label">{label}</span>
+      <span className="deck-title" lang="zh-CN">
+        {title}
+      </span>
+      <span className="deck-english">{english}</span>
+    </button>
+  )
+}
+
+function BackButton({ children, onClick }) {
+  return (
+    <button type="button" className="reading-back" onClick={onClick}>
+      ‹ {children}
+    </button>
+  )
+}
 
 export default function Reading() {
-  // The word whose popup is showing, and where to draw it. null means no popup.
-  const [active, setActive] = useState(null)
-  const textRef = useRef(null)
+  // Which screen is showing: 'menu', 'hsk5' (list of texts), 'story', or a lesson id
+  const [screen, setScreen] = useState('menu')
 
-  function show(id, word, element) {
-    // Centre the popup under the word, but don't let it stick out of the left or right edge.
-    const boxWidth = textRef.current.clientWidth
-    const width = Math.min(POPUP_WIDTH, boxWidth)
-    const centred = element.offsetLeft + element.offsetWidth / 2 - width / 2
-    setActive({
-      id,
-      word,
-      width,
-      left: Math.max(0, Math.min(centred, boxWidth - width)),
-      top: element.offsetTop + element.offsetHeight + 6,
-    })
+  if (screen === 'menu') {
+    return (
+      <section className="deck-list">
+        <MenuItem
+          label="Textbook"
+          title="HSK 5 阅读"
+          english="HSK 5 reading"
+          onClick={() => setScreen('hsk5')}
+        />
+        <MenuItem
+          label="Short story"
+          title={story.title}
+          english={story.english}
+          onClick={() => setScreen('story')}
+        />
+      </section>
+    )
   }
 
-  const hide = () => setActive(null)
+  if (screen === 'hsk5') {
+    const themes = [...new Set(textbookTexts.map((t) => t.theme))]
+    return (
+      <section className="deck-list">
+        <BackButton onClick={() => setScreen('menu')}>Reading</BackButton>
+        {textbookTexts.length === 0 && (
+          <p className="reading-empty">
+            No textbook texts on this computer yet. They are private files that are not part of the
+            app’s public code. See the README to add your own.
+          </p>
+        )}
+        {themes.map((theme) => (
+          <div key={theme} className="deck-group">
+            <h2 className="deck-group-title">{theme}</h2>
+            {textbookTexts
+              .filter((t) => t.theme === theme)
+              .map((t) => (
+                <MenuItem
+                  key={t.id}
+                  label={t.paragraphs.length ? t.label : `${t.label} · text not added yet`}
+                  title={t.title}
+                  english={t.english}
+                  disabled={!t.paragraphs.length}
+                  onClick={() => setScreen(t.id)}
+                />
+              ))}
+          </div>
+        ))}
+      </section>
+    )
+  }
 
-  // While a popup is open, close it on Escape, on a tap outside the words,
-  // or when the window changes size (the words move, so the position is out of date).
-  useEffect(() => {
-    if (!active) return
-    const onKeyDown = (e) => e.key === 'Escape' && setActive(null)
-    const onPointerDown = (e) => !e.target.closest('.reading-word') && setActive(null)
-    const onResize = () => setActive(null)
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('resize', onResize)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [active])
-
-  const entry = active && glossary[active.word]
-
+  const text = textbookTexts.find((t) => t.id === screen)
   return (
     <section className="reading">
-      <header className="reading-header">
-        <h2 lang="zh-CN">{reading.title}</h2>
-        <p>{reading.english}</p>
-      </header>
-
-      <article className="reading-text" lang="zh-CN" ref={textRef}>
-        {paragraphs.map((chunks, p) => (
-          <p key={p}>
-            {chunks.map((chunk, c) => (
-              <span key={c} className="reading-chunk">
-                {chunk.map((token, t) => {
-                  if (!glossary[token]) return token
-                  const id = `${p}-${c}-${t}`
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`reading-word ${active?.id === id ? 'active' : ''}`}
-                      aria-describedby={active?.id === id ? 'reading-popup' : undefined}
-                      // A finger also "enters" an element, so only react to a real mouse here.
-                      onPointerEnter={(e) =>
-                        e.pointerType === 'mouse' && show(id, token, e.currentTarget)
-                      }
-                      onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
-                      onClick={(e) => show(id, token, e.currentTarget)}
-                      onFocus={(e) => show(id, token, e.currentTarget)}
-                      onBlur={hide}
-                    >
-                      {token}
-                    </button>
-                  )
-                })}
-              </span>
-            ))}
-          </p>
-        ))}
-
-        {entry && (
-          <div
-            id="reading-popup"
-            role="tooltip"
-            className="reading-popup"
-            style={{ left: active.left, top: active.top, width: active.width }}
-          >
-            <span className="reading-popup-top">
-              <span className="reading-popup-word">{active.word}</span>
-              <span className="reading-popup-pinyin" lang="zh-Latn">
-                {entry[0]}
-              </span>
-            </span>
-            <span>{entry[1]}</span>
-            <span className="reading-popup-english" lang="en">
-              {entry[2]}
-            </span>
-          </div>
-        )}
-      </article>
-
-      <p className="reading-hint">Hover over or tap a word to see its meaning.</p>
+      <BackButton onClick={() => setScreen(text ? 'hsk5' : 'menu')}>
+        {text ? 'HSK 5 reading' : 'Reading'}
+      </BackButton>
+      <TextReader text={text ?? storyText} />
     </section>
   )
 }
