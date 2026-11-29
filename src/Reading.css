@@ -1,0 +1,104 @@
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reading-header {
+  text-align: center;
+}
+
+.reading-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.reading-header p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* position: relative makes the popup's left/top count from this box */
+.reading-text {
+  position: relative;
+  padding: 8px 18px;
+  font-size: 1.35rem;
+  line-height: 2.1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.reading-text p {
+  margin: 12px 0;
+  text-indent: 2em;
+}
+
+.reading-chunk {
+  white-space: nowrap;
+}
+
+/* Each word is a button (so it works with keyboard and touch) that looks like plain text */
+.reading-word {
+  display: inline;
+  margin: 0;
+  padding: 2px 0;
+  font: inherit;
+  color: inherit;
+  text-indent: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reading-word.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.reading-word:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.reading-popup {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  pointer-events: none; /* the popup never blocks the mouse from reaching a word */
+}
+
+.reading-popup-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.reading-popup-word {
+  font-size: 1.2rem;
+}
+
+.reading-popup-pinyin {
+  color: var(--accent);
+}
+
+.reading-popup-english {
+  color: var(--muted);
+}
+
+.reading-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
