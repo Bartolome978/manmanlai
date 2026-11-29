@@ -2,15 +2,16 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import decks from './data/decks.js'
 import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
 import story, { glossary as storyGlossary } from './data/reading.js'
+import Quiz from './Quiz.jsx'
 import TextReader from './TextReader.jsx'
 import './Reading.css'
 
 const storyText = { ...story, glossary: storyGlossary }
 
 // The theme, lesson number and title of each text come from that lesson's flashcard deck.
-const lessons = hsk5Texts.map(({ lesson, paragraphs }) => {
+const lessons = hsk5Texts.map(({ lesson, paragraphs, questions }) => {
   const { group, label, title, english } = decks.find((d) => d.id === lesson)
-  return { id: lesson, theme: group, label, title, english, paragraphs, glossary: hsk5Glossary }
+  return { id: lesson, theme: group, label, title, english, paragraphs, questions, glossary: hsk5Glossary }
 })
 const themes = [...new Set(lessons.map((l) => l.theme))]
 
@@ -104,6 +105,7 @@ export default function Reading() {
         {lesson ? 'HSK 5 reading' : 'Reading'}
       </BackButton>
       <TextReader text={lesson ?? storyText} />
+      {lesson && <Quiz key={lesson.id} questions={lesson.questions} />}
     </section>
   )
 }
