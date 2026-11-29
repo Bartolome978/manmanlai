@@ -8,10 +8,24 @@ import './Reading.css'
 
 const storyText = { ...story, glossary: storyGlossary }
 
-// The theme, lesson number and title of each text come from that lesson's flashcard deck.
-const lessons = hsk5Texts.map(({ lesson, paragraphs, questions }) => {
-  const { group, label, title, english } = decks.find((d) => d.id === lesson)
-  return { id: lesson, theme: group, label, title, english, paragraphs, questions, glossary: hsk5Glossary }
+const DISCLAIMER =
+  'These texts use at least 90% of each HSK 5 lesson’s vocabulary list, but they are not the original textbook texts.'
+
+// The theme and lesson number of each text come from that lesson's flashcard deck,
+// and so does the title, unless the text has its own.
+const lessons = hsk5Texts.map((text) => {
+  const deck = decks.find((d) => d.id === text.lesson)
+  const { title = deck.title, english = deck.english, paragraphs, questions } = text
+  return {
+    id: deck.id,
+    theme: deck.group,
+    label: deck.label,
+    title,
+    english,
+    paragraphs,
+    questions,
+    glossary: hsk5Glossary,
+  }
 })
 const themes = [...new Set(lessons.map((l) => l.theme))]
 
@@ -78,6 +92,7 @@ export default function Reading() {
     return (
       <section className="deck-list">
         <BackButton onClick={() => setScreen('menu')}>Reading</BackButton>
+        <p className="reading-disclaimer">{DISCLAIMER}</p>
         {themes.map((theme) => (
           <div key={theme} className="deck-group">
             <h2 className="deck-group-title">{theme}</h2>
@@ -105,6 +120,7 @@ export default function Reading() {
         {lesson ? 'HSK 5 reading' : 'Reading'}
       </BackButton>
       <TextReader text={lesson ?? storyText} />
+      {lesson && <p className="reading-disclaimer">{DISCLAIMER}</p>}
       {lesson && <Quiz key={lesson.id} questions={lesson.questions} />}
     </section>
   )

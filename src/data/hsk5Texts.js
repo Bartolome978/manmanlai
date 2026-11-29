@@ -5,6 +5,8 @@
 // must have an entry in `glossary` below: [pinyin, simple Chinese definition, English].
 // A word has one entry for all three texts, so the meaning must fit everywhere it appears.
 //
+// A text may set its own `title` and `english`; otherwise the lesson's deck title is shown.
+//
 // `questions` are the comprehension questions shown under the text. `answer` is the position
 // of the correct option, counting from 0.
 
@@ -78,6 +80,8 @@ const texts = [
   },
   {
     lesson: 'hsk5-l2',
+    title: '雪夜的教室',
+    english: 'A Classroom on a Snowy Night',
     paragraphs: [
       '去年|冬天|，|我|在|外地|打工|，|为了|参加|姑姑|的|婚礼|，|坐上|了|一|辆|长途|汽车|。|姑姑|住|在|山|那边|的|一个|县|里|。|车|上|人|不|多|：|一|位|卖|糖葫芦|的|大叔|，|一|对|做|装修|的|兄弟|，|还|有|一个|七八|岁|的|男孩儿|。|兄弟俩|接|了|一|套|新|房子|的|活儿|，|想|在|过年|以前|多|挣|点儿|钱|；|男孩儿|是|去|看|姥姥|的|，|舅舅|在|车站|等|他|。',
       '车|开|到|半路|，|雪|越|下|越|大|。|司机|接到|一个|电话|，|回头|告诉|大家|：|前面|的|路|断|了|，|最|早|明天|上午|才|能|通车|。|车里|越来越|冷|，|我|的|脚|都|冻|得|没有|感觉|了|。|幸好|路边|有|一|所|放了假|的|小学|，|一|间|教室|的|门|没|锁|。|弟弟|打开|手电|，|黑黑|的|屋子|一下子|亮|了|，|桌子|上|全|是|灰尘|。',
