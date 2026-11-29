@@ -1,6 +1,9 @@
+/* Wider than the rest of the app: up to 760px, centred, with a 16px gap on narrow screens */
 .reading {
   display: flex;
   flex-direction: column;
+  align-self: center;
+  width: min(760px, 100vw - 32px);
   gap: 12px;
 }
 
@@ -22,8 +25,8 @@
 /* position: relative makes the popup's left/top count from this box */
 .reading-text {
   position: relative;
-  padding: 8px 18px;
-  font-size: 1.35rem;
+  padding: 16px 24px;
+  font-size: 1.15rem;
   line-height: 2.1;
   background: var(--surface);
   border: 1px solid var(--border);
