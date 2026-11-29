@@ -75,7 +75,6 @@
   border: 1px solid var(--accent);
   border-radius: 10px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-  pointer-events: none; /* the popup never blocks the mouse from reaching a word */
 }
 
 .reading-popup-top {
@@ -111,15 +110,4 @@
   background: transparent;
   border: none;
   cursor: pointer;
-}
-
-.reading-empty {
-  margin: 0;
-  text-align: center;
-  color: var(--muted);
-}
-
-.deck-item:disabled {
-  opacity: 0.6;
-  cursor: default;
 }

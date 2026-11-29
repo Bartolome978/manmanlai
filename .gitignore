@@ -20,5 +20,5 @@ venv/
 .env.*
 !.env.example
 
-# Personal-use textbook texts (copyrighted, and this repo is public). Never commit.
+# Private files, such as copyrighted textbook material. This repo is public.
 src/data/local/

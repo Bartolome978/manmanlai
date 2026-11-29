@@ -1,19 +1,23 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import decks from './data/decks.js'
+import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
 import story, { glossary as storyGlossary } from './data/reading.js'
-import textbookTexts from './data/textbook.js'
 import TextReader from './TextReader.jsx'
 import './Reading.css'
 
-const storyText = {
-  ...story,
-  glossary: storyGlossary,
-  paragraphs: story.paragraphs.map((p) => p.split('|')),
-}
+const storyText = { ...story, glossary: storyGlossary }
+
+// The theme, lesson number and title of each text come from that lesson's flashcard deck.
+const lessons = hsk5Texts.map(({ lesson, paragraphs }) => {
+  const { group, label, title, english } = decks.find((d) => d.id === lesson)
+  return { id: lesson, theme: group, label, title, english, paragraphs, glossary: hsk5Glossary }
+})
+const themes = [...new Set(lessons.map((l) => l.theme))]
 
 // A big button in a menu. It reuses the look of the deck list.
-function MenuItem({ label, title, english, ...props }) {
+function MenuItem({ label, title, english, onClick }) {
   return (
-    <button type="button" className="deck-item" {...props}>
+    <button type="button" className="deck-item" onClick={onClick}>
       <span className="deck-label">{label}</span>
       <span className="deck-title" lang="zh-CN">
         {title}
@@ -34,15 +38,30 @@ function BackButton({ children, onClick }) {
 export default function Reading() {
   // Which screen is showing: 'menu', 'hsk5' (list of texts), 'story', or a lesson id
   const [screen, setScreen] = useState('menu')
+  // How far down the list of texts was scrolled, so that going back returns to the same place
+  const listScroll = useRef(0)
+
+  // A new screen starts at the top. The list returns to where you left it.
+  useLayoutEffect(() => {
+    window.scrollTo(0, screen === 'hsk5' ? listScroll.current : 0)
+  }, [screen])
+
+  function openLesson(id) {
+    listScroll.current = window.scrollY
+    setScreen(id)
+  }
 
   if (screen === 'menu') {
     return (
       <section className="deck-list">
         <MenuItem
-          label="Textbook"
+          label="HSK 5 texts"
           title="HSK 5 阅读"
           english="HSK 5 reading"
-          onClick={() => setScreen('hsk5')}
+          onClick={() => {
+            listScroll.current = 0
+            setScreen('hsk5')
+          }}
         />
         <MenuItem
           label="Short story"
@@ -55,29 +74,21 @@ export default function Reading() {
   }
 
   if (screen === 'hsk5') {
-    const themes = [...new Set(textbookTexts.map((t) => t.theme))]
     return (
       <section className="deck-list">
         <BackButton onClick={() => setScreen('menu')}>Reading</BackButton>
-        {textbookTexts.length === 0 && (
-          <p className="reading-empty">
-            No textbook texts on this computer yet. They are private files that are not part of the
-            app’s public code. See the README to add your own.
-          </p>
-        )}
         {themes.map((theme) => (
           <div key={theme} className="deck-group">
             <h2 className="deck-group-title">{theme}</h2>
-            {textbookTexts
-              .filter((t) => t.theme === theme)
-              .map((t) => (
+            {lessons
+              .filter((l) => l.theme === theme)
+              .map((l) => (
                 <MenuItem
-                  key={t.id}
-                  label={t.paragraphs.length ? t.label : `${t.label} · text not added yet`}
-                  title={t.title}
-                  english={t.english}
-                  disabled={!t.paragraphs.length}
-                  onClick={() => setScreen(t.id)}
+                  key={l.id}
+                  label={l.label}
+                  title={l.title}
+                  english={l.english}
+                  onClick={() => openLesson(l.id)}
                 />
               ))}
           </div>
@@ -86,13 +97,13 @@ export default function Reading() {
     )
   }
 
-  const text = textbookTexts.find((t) => t.id === screen)
+  const lesson = lessons.find((l) => l.id === screen)
   return (
     <section className="reading">
-      <BackButton onClick={() => setScreen(text ? 'hsk5' : 'menu')}>
-        {text ? 'HSK 5 reading' : 'Reading'}
+      <BackButton onClick={() => setScreen(lesson ? 'hsk5' : 'menu')}>
+        {lesson ? 'HSK 5 reading' : 'Reading'}
       </BackButton>
-      <TextReader text={text ?? storyText} />
+      <TextReader text={lesson ?? storyText} />
     </section>
   )
 }
