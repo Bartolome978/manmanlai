@@ -6,6 +6,8 @@
 // Lessons 1-3 share the `glossary` below, so there a word has one entry for all three texts
 // and its meaning must fit everywhere it appears. From lesson 4 on, each text lives in its
 // own file in ./hsk5/ and carries its own `glossary`, which only has to fit that text.
+// There a token may also carry a sense after '#', such as '上#previous': the text shows '上'
+// and the popup uses the entry '上#previous', so a word used in two senses gets two popups.
 //
 // A text may set its own `title` and `english`; otherwise the lesson's deck title is shown.
 //

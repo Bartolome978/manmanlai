@@ -5,6 +5,11 @@ const POPUP_WIDTH = 240
 // If there is less room than this below a word, the popup opens above it instead.
 const POPUP_ROOM = 160
 
+// A token can carry a sense after '#', as in '上#previous': the text shows '上', and the
+// popup uses the glossary entry '上#previous'. That way one word can have a different popup
+// wherever it has a different meaning.
+const shown = (token) => token.split('#')[0]
+
 // Keeps punctuation on the same line as its word, so a line never starts with '。'.
 // Returns groups of tokens: an opening quote joins the word after it,
 // all other punctuation joins the word before it.
@@ -53,7 +58,7 @@ export default function TextReader({ text }) {
   function leave() {
     const focused = document.activeElement
     if (textRef.current.contains(focused) && focused.matches('.reading-word:focus-visible'))
-      show(focused.dataset.id, focused.textContent, focused)
+      show(focused.dataset.id, focused.dataset.token, focused)
     else hide()
   }
 
@@ -95,6 +100,7 @@ export default function TextReader({ text }) {
                     <button
                       key={id}
                       data-id={id}
+                      data-token={token}
                       type="button"
                       className={`reading-word ${active?.id === id ? 'active' : ''}`}
                       aria-describedby={active?.id === id ? 'reading-popup' : undefined}
@@ -107,7 +113,7 @@ export default function TextReader({ text }) {
                       onFocus={(e) => show(id, token, e.currentTarget)}
                       onBlur={hide}
                     >
-                      {token}
+                      {shown(token)}
                     </button>
                   )
                 })}
@@ -131,7 +137,7 @@ export default function TextReader({ text }) {
             onMouseDown={(e) => e.preventDefault()}
           >
             <span className="reading-popup-top">
-              <span className="reading-popup-word">{active.word}</span>
+              <span className="reading-popup-word">{shown(active.word)}</span>
               <span className="reading-popup-pinyin" lang="zh-Latn">
                 {entry[0]}
               </span>
