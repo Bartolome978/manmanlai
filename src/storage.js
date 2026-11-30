@@ -77,10 +77,30 @@ export function saveLastDeckId(deckId) {
 
 const READING_KEY = 'manmanlai-reading'
 
+// Saved data can be old or damaged, so each entry keeps only the fields that have the
+// right type. Anything else is dropped, and an entry with nothing left is dropped too.
+const isCount = (value) => Number.isInteger(value) && value >= 0
+
+function cleanReadingEntry(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null
+  const clean = {}
+  if (typeof entry.read === 'boolean') clean.read = entry.read
+  if (isCount(entry.best)) clean.best = entry.best
+  if (isCount(entry.total)) clean.total = entry.total
+  if (typeof entry.date === 'string') clean.date = entry.date
+  return Object.keys(clean).length > 0 ? clean : null
+}
+
 export function loadReadingProgress() {
   try {
     const saved = JSON.parse(read(READING_KEY))
-    return saved && typeof saved === 'object' ? saved : {}
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+    const progress = {}
+    for (const [id, entry] of Object.entries(saved)) {
+      const clean = cleanReadingEntry(entry)
+      if (clean) progress[id] = clean
+    }
+    return progress
   } catch {
     return {}
   }

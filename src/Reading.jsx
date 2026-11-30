@@ -40,6 +40,9 @@ function statusOf(entry) {
   return 'pending'
 }
 
+// The best score as '5/6', or just '5' if the number of questions was not saved
+const scoreOf = (entry) => (entry.total != null ? `${entry.best}/${entry.total}` : `${entry.best}`)
+
 // Today as YYYY-MM-DD in the student's own time zone
 const today = () => new Date().toLocaleDateString('en-CA')
 
@@ -48,8 +51,8 @@ function StatusBadge({ entry }) {
   const status = statusOf(entry)
   if (status === 'done')
     return (
-      <span className="reading-badge is-done" title={`Best score, ${entry.date}`}>
-        ✓ {entry.best}/{entry.total}
+      <span className="reading-badge is-done" title={entry.date ? `Best score, ${entry.date}` : 'Best score'}>
+        ✓ {scoreOf(entry)}
       </span>
     )
   if (status === 'read') return <span className="reading-badge is-read">已读 Read</span>
@@ -93,7 +96,7 @@ function TextStatus({ entry, onMarkRead, onReset }) {
     <div className={`reading-status is-${status}`}>
       <span>
         {status === 'done'
-          ? `✓ 已完成 Done · best ${entry.best}/${entry.total} on ${entry.date}`
+          ? `✓ 已完成 Done · best ${scoreOf(entry)}${entry.date ? ` on ${entry.date}` : ''}`
           : '✓ 已读 Read · questions not done yet'}
       </span>
       <button type="button" className="reading-reset" onClick={confirmReset}>
@@ -118,6 +121,8 @@ export default function Reading() {
   const listScroll = useRef(0)
   // What has been read and solved: { [text id]: entry } (see storage.js)
   const [progress, setProgress] = useState(loadReadingProgress)
+  // Goes up on every Reset. It is part of the quiz's key, so a reset quiz starts empty.
+  const [resets, setResets] = useState(0)
 
   // A new screen starts at the top. The list returns to where you left it.
   useLayoutEffect(() => {
@@ -136,7 +141,10 @@ export default function Reading() {
   }
 
   const markRead = (id) => updateEntry(id, (entry) => ({ ...entry, read: true }))
-  const reset = (id) => updateEntry(id, () => null)
+  function reset(id) {
+    updateEntry(id, () => null)
+    setResets((n) => n + 1)
+  }
 
   // Finishing the questions also marks the text as read. Only a better score replaces the best.
   function finishQuiz(id, score, total) {
@@ -228,7 +236,7 @@ export default function Reading() {
       {lesson && <p className="reading-disclaimer">{DISCLAIMER}</p>}
       {lesson && (
         <Quiz
-          key={lesson.id}
+          key={`${lesson.id}-${resets}`}
           questions={lesson.questions}
           onComplete={(score, total) => finishQuiz(lesson.id, score, total)}
         />
