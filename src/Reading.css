@@ -143,6 +143,14 @@
   background: var(--done);
 }
 
+/* Shown above the list once every text is done */
+.reading-all-done {
+  padding: 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
 .reading-badge {
   flex-shrink: 0;
   padding: 2px 8px;
