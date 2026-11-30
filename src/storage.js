@@ -63,3 +63,29 @@ export function loadLastDeckId() {
 export function saveLastDeckId(deckId) {
   write(DECK_KEY, deckId)
 }
+
+// ---- Reading progress ----
+// Saved separately from the flashcard progress, under its own key, one entry per text:
+//   { [textId]: { read: true, best: 5, total: 6, date: '2026-11-30' } }
+// textId is the lesson's deck id (e.g. 'hsk5-l1') or 'story' for the short story.
+// `read` means the student pressed "Mark as read" (or finished the quiz).
+// `best`, `total` and `date` appear once the quiz has been completed: the best score so far,
+// the number of questions, and the day that best score was reached.
+//
+// As a database table that would be roughly:
+//   reading_progress(text_id TEXT PRIMARY KEY, read INTEGER, best INTEGER, total INTEGER, date TEXT)
+
+const READING_KEY = 'manmanlai-reading'
+
+export function loadReadingProgress() {
+  try {
+    const saved = JSON.parse(read(READING_KEY))
+    return saved && typeof saved === 'object' ? saved : {}
+  } catch {
+    return {}
+  }
+}
+
+export function saveReadingProgress(progress) {
+  write(READING_KEY, JSON.stringify(progress))
+}

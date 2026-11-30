@@ -7,6 +7,8 @@
   --accent: #c0392b;
   --accent-text: #ffffff;
   --border: #e8dfd4;
+  --done: #2e7d32;
+  --done-text: #ffffff;
 
   font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   color: var(--text);
@@ -21,6 +23,8 @@
     --muted: #a8a29e;
     --accent: #e0584a;
     --border: #44403c;
+    --done: #4caf63;
+    --done-text: #10240f;
   }
 }
 
