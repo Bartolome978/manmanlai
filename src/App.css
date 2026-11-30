@@ -11,6 +11,13 @@ header {
   text-align: center;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
 h1 {
   margin: 0;
   font-size: 2.5rem;
@@ -360,8 +367,8 @@ h1 {
   border-radius: 16px;
 }
 
-.done h2 {
-  margin-top: 0;
+.done .mascot-message {
+  margin-bottom: 20px;
 }
 /* ---- Vocabulary panel (folds open and closed) ---- */
 .vocab-panel {

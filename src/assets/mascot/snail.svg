@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="步步 Bùbu, a snail with a red and gold shell">
+  <!-- Mascot concept C: 步步 Bùbu, a snail whose shell is red with a gold spiral. Hand-drawn, original. -->
+  <!-- Soft body, from the tail on the left to the head on the right -->
+  <path d="M8 102 Q8 92 22 92 L84 92 Q92 92 92 82 L92 64 Q92 48 104 48 Q116 48 116 64 L116 98 Q116 106 106 106 L16 106 Q8 106 8 102 Z" fill="#d79a52"/>
+  <!-- Lighter foot along the bottom -->
+  <path d="M14 104 L108 104" stroke="#efc48e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Eye stalks -->
+  <path d="M98 52 L92 32 M110 52 L114 32" stroke="#d79a52" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="92" cy="30" r="6.5" fill="#fffaf2"/>
+  <circle cx="114" cy="30" r="6.5" fill="#fffaf2"/>
+  <circle cx="93" cy="31" r="3.2" fill="#2b1a14"/>
+  <circle cx="115" cy="31" r="3.2" fill="#2b1a14"/>
+  <!-- Smile and blush -->
+  <path d="M99 70 Q104 75 109 70" fill="none" stroke="#5a3418" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="111" cy="77" rx="3.5" ry="2.2" fill="#f2a08a"/>
+  <!-- Shell: red, with a gold spiral -->
+  <circle cx="52" cy="62" r="33" fill="#c0392b"/>
+  <path d="M52 62 A6 6 0 0 1 64 62 A12 12 0 0 1 40 62 A18 18 0 0 1 76 62 A24 24 0 0 1 28 62 A25 25 0 0 1 78 62" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+</svg>

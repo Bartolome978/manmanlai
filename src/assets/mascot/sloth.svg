@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="悠悠 Yōuyou, a sloth hanging from bamboo">
+  <!-- Mascot concept B: 悠悠 Yōuyou, a sloth hanging from a bamboo stalk. Hand-drawn, original. -->
+  <!-- Bamboo stalk with joints and two leaves -->
+  <rect x="4" y="16" width="112" height="11" rx="5.5" fill="#5b9b4f"/>
+  <path d="M30 16 V27 M62 16 V27 M94 16 V27" stroke="#3e7436" stroke-width="3"/>
+  <path d="M94 18 Q104 2 118 4 Q108 16 94 18 Z" fill="#7dbb63"/>
+  <path d="M30 18 Q22 4 8 6 Q16 18 30 18 Z" fill="#7dbb63"/>
+  <!-- Long arms reaching up to the bamboo -->
+  <path d="M38 66 Q30 44 38 22" fill="none" stroke="#8c6d55" stroke-width="14" stroke-linecap="round"/>
+  <path d="M80 66 Q88 44 80 22" fill="none" stroke="#8c6d55" stroke-width="14" stroke-linecap="round"/>
+  <!-- Claws hooked over the stalk -->
+  <path d="M33 21 Q35 13 39 18 M39 21 Q41 13 45 18 M75 18 Q79 13 81 21 M81 18 Q85 13 87 21" fill="none" stroke="#f3e6cf" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Body -->
+  <ellipse cx="59" cy="94" rx="27" ry="22" fill="#9c7d63"/>
+  <ellipse cx="59" cy="98" rx="16" ry="13" fill="#b89a7e"/>
+  <!-- Head -->
+  <circle cx="59" cy="62" r="27" fill="#9c7d63"/>
+  <!-- Pale face -->
+  <ellipse cx="59" cy="66" rx="22" ry="18" fill="#f3e6cf"/>
+  <!-- Dark eye bands that slope down: the sloth's lazy smile -->
+  <ellipse cx="47" cy="63" rx="9" ry="5.5" fill="#4a3528" transform="rotate(18 47 63)"/>
+  <ellipse cx="71" cy="63" rx="9" ry="5.5" fill="#4a3528" transform="rotate(-18 71 63)"/>
+  <!-- Sleepy, content eyes -->
+  <path d="M43 62 Q47 66 51 62" fill="none" stroke="#f3e6cf" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M67 62 Q71 66 75 62" fill="none" stroke="#f3e6cf" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Nose and smile -->
+  <ellipse cx="59" cy="71" rx="4.5" ry="3" fill="#3a2a20"/>
+  <path d="M52 76 Q59 82 66 76" fill="none" stroke="#3a2a20" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Top tuft of hair -->
+  <path d="M50 37 Q55 31 59 36 Q63 30 68 37" fill="none" stroke="#7a5d47" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import decks from './data/decks.js'
 import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
 import story, { glossary as storyGlossary } from './data/reading.js'
+import MascotMessage from './Mascot.jsx'
 import Quiz from './Quiz.jsx'
 import TextReader from './TextReader.jsx'
 import { loadReadingProgress, saveReadingProgress } from './storage.js'
@@ -192,6 +193,13 @@ export default function Reading() {
       <section className="deck-list">
         <BackButton onClick={() => setScreen('menu')}>Reading</BackButton>
         <p className="reading-disclaimer">{DISCLAIMER}</p>
+        {done === lessons.length && (
+          <div className="reading-all-done">
+            <MascotMessage title="全部完成! All texts done!">
+              You read every text and answered every question. 慢慢来, keep going.
+            </MascotMessage>
+          </div>
+        )}
         <div className="reading-summary">
           <span>
             <strong>

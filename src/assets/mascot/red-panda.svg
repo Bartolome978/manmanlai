@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="慢慢 Mànman, a red panda reading a book">
+  <!-- Mascot concept A: 慢慢 Mànman, a red panda sitting with an open book. Hand-drawn, original. -->
+  <!-- Ringed tail, curling up behind on the right -->
+  <path d="M74 104 C98 108 112 92 108 70" fill="none" stroke="#c4542a" stroke-width="18" stroke-linecap="round"/>
+  <path d="M74 104 C98 108 112 92 108 70" fill="none" stroke="#7c3218" stroke-width="18" stroke-dasharray="7 9" stroke-dashoffset="-6"/>
+  <circle cx="108" cy="70" r="9" fill="#c4542a"/>
+  <!-- Body with the dark belly red pandas have -->
+  <ellipse cx="58" cy="94" rx="30" ry="22" fill="#cf5f2e"/>
+  <ellipse cx="58" cy="98" rx="19" ry="15" fill="#6b3420"/>
+  <!-- Feet -->
+  <ellipse cx="42" cy="111" rx="9" ry="5.5" fill="#4a2417"/>
+  <ellipse cx="74" cy="111" rx="9" ry="5.5" fill="#4a2417"/>
+  <!-- Open book: red cover, cream pages -->
+  <path d="M30 92 L58 97 L86 92 L86 110 L58 114 L30 110 Z" fill="#a8322a"/>
+  <path d="M33 90 Q46 88 58 94 L58 110 Q46 105 33 107 Z" fill="#fff8ec"/>
+  <path d="M83 90 Q70 88 58 94 L58 110 Q70 105 83 107 Z" fill="#fff8ec"/>
+  <path d="M38 95 Q46 94 53 97 M38 100 Q46 99 53 102 M63 97 Q70 94 78 95 M63 102 Q70 99 78 100" fill="none" stroke="#d9c6ad" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Paws holding the book -->
+  <circle cx="32" cy="99" r="6" fill="#4a2417"/>
+  <circle cx="84" cy="99" r="6" fill="#4a2417"/>
+  <!-- Ears -->
+  <path d="M19 38 Q16 14 38 18 Z" fill="#cf5f2e"/>
+  <path d="M97 38 Q100 14 78 18 Z" fill="#cf5f2e"/>
+  <path d="M24 32 Q23 21 34 22 Z" fill="#fff4e6"/>
+  <path d="M92 32 Q93 21 82 22 Z" fill="#fff4e6"/>
+  <!-- Head -->
+  <ellipse cx="58" cy="50" rx="40" ry="31" fill="#dc6a33"/>
+  <!-- White markings: brows, cheeks, muzzle -->
+  <ellipse cx="42" cy="35" rx="6" ry="3.5" fill="#fff4e6"/>
+  <ellipse cx="74" cy="35" rx="6" ry="3.5" fill="#fff4e6"/>
+  <path d="M20 54 Q22 72 40 74 Q58 80 76 74 Q94 72 96 54 Q84 64 70 58 Q58 54 46 58 Q32 64 20 54 Z" fill="#fff4e6"/>
+  <!-- Tear marks -->
+  <path d="M35 52 Q32 58 33 64 M81 52 Q84 58 83 64" fill="none" stroke="#b8481f" stroke-width="4" stroke-linecap="round"/>
+  <!-- Eyes, calmly looking down at the book -->
+  <path d="M36 46 Q42 52 48 46" fill="none" stroke="#2b1a14" stroke-width="4" stroke-linecap="round"/>
+  <path d="M68 46 Q74 52 80 46" fill="none" stroke="#2b1a14" stroke-width="4" stroke-linecap="round"/>
+  <!-- Nose and smile -->
+  <ellipse cx="58" cy="62" rx="5" ry="3.5" fill="#2b1a14"/>
+  <path d="M51 67 Q54.5 71 58 67 Q61.5 71 65 67" fill="none" stroke="#2b1a14" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Blush -->
+  <ellipse cx="30" cy="64" rx="5" ry="3" fill="#f2a08a"/>
+  <ellipse cx="86" cy="64" rx="5" ry="3" fill="#f2a08a"/>
+</svg>
