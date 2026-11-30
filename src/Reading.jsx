@@ -18,7 +18,7 @@ const DISCLAIMER =
 // and so does the title, unless the text has its own.
 const lessons = hsk5Texts.map((text) => {
   const deck = decks.find((d) => d.id === text.lesson)
-  const { title = deck.title, english = deck.english, paragraphs, questions } = text
+  const { title = deck.title, english = deck.english, paragraphs, questions, glossary = hsk5Glossary } = text
   return {
     id: deck.id,
     theme: deck.group,
@@ -27,7 +27,7 @@ const lessons = hsk5Texts.map((text) => {
     english,
     paragraphs,
     questions,
-    glossary: hsk5Glossary,
+    glossary,
   }
 })
 const themes = [...new Set(lessons.map((l) => l.theme))]

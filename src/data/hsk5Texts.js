@@ -2,13 +2,22 @@
 // Each uses words from that lesson's flashcard deck; `lesson` is the deck id in decks.js.
 //
 // As in reading.js, '|' separates the tokens, and every token that is not punctuation
-// must have an entry in `glossary` below: [pinyin, simple Chinese definition, English].
-// A word has one entry for all three texts, so the meaning must fit everywhere it appears.
+// must have an entry in a glossary: [pinyin, simple Chinese definition, English].
+// Lessons 1-3 share the `glossary` below, so there a word has one entry for all three texts
+// and its meaning must fit everywhere it appears. Later lessons each live in their own file
+// in ./hsk5/ and carry their own `glossary`, which only has to fit that text.
 //
 // A text may set its own `title` and `english`; otherwise the lesson's deck title is shown.
 //
 // `questions` are the comprehension questions shown under the text. `answer` is the position
 // of the correct option, counting from 0.
+
+import lesson7 from './hsk5/lesson07.js'
+import lesson8 from './hsk5/lesson08.js'
+import lesson9 from './hsk5/lesson09.js'
+import lesson10 from './hsk5/lesson10.js'
+import lesson11 from './hsk5/lesson11.js'
+import lesson12 from './hsk5/lesson12.js'
 
 const texts = [
   {
@@ -238,6 +247,12 @@ const texts = [
       },
     ],
   },
+  lesson7,
+  lesson8,
+  lesson9,
+  lesson10,
+  lesson11,
+  lesson12,
 ]
 
 export const glossary = {
