@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import decks from './data/decks.js'
+import Reading from './Reading.jsx'
 import { loadLastDeckId, loadProgress, saveLastDeckId, saveProgress } from './storage.js'
 import './App.css'
 
@@ -101,9 +102,19 @@ export default function App() {
         >
           卡组 <span className="tab-en">Decks</span>
         </button>
+        <button
+          role="tab"
+          aria-selected={view === 'reading'}
+          className={`tab ${view === 'reading' ? 'active' : ''}`}
+          onClick={() => setView('reading')}
+        >
+          阅读 <span className="tab-en">Reading</span>
+        </button>
       </nav>
 
-      {view === 'decks' ? (
+      {view === 'reading' ? (
+        <Reading />
+      ) : view === 'decks' ? (
         <section className="deck-list">
           {groupDecks(decks).map(({ group, decks: groupList }) => (
             <div key={group} className="deck-group">

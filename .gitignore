@@ -19,3 +19,6 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Private files, such as copyrighted textbook material. This repo is public.
+src/data/local/
