@@ -121,3 +121,97 @@
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* ---- Reading progress: pending / read / done ---- */
+.reading-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.reading-summary strong {
+  color: var(--text);
+}
+
+.reading-summary .deck-bar {
+  margin-top: 0;
+}
+
+.reading-summary .deck-bar-fill {
+  background: var(--done);
+}
+
+.reading-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+/* Read, but the questions are not done yet: a quiet outline badge and edge */
+.reading-badge.is-read {
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.reading-item.is-read {
+  border-left: 4px solid color-mix(in srgb, var(--done) 45%, var(--border));
+}
+
+/* Done: a green tick with the best score, on a tinted, quieter card */
+.reading-badge.is-done {
+  font-weight: 600;
+  color: var(--done-text);
+  background: var(--done);
+}
+
+.reading-item.is-done {
+  background: color-mix(in srgb, var(--done) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--done) 35%, var(--border));
+}
+
+.reading-item.is-done .deck-title,
+.reading-item.is-done .deck-english {
+  opacity: 0.7;
+}
+
+/* Under the text: "Mark as read", or the status and a reset link */
+.reading-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.reading-status.is-done {
+  font-weight: 600;
+  color: var(--done);
+}
+
+.reading-mark {
+  padding: 8px 16px;
+  font: inherit;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reading-reset {
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--muted);
+  text-decoration: underline;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}

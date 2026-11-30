@@ -4,7 +4,8 @@ import './Quiz.css'
 const LETTERS = ['A', 'B', 'C', 'D']
 
 // Multiple-choice questions about one text. Each answer is marked as soon as it is picked.
-export default function Quiz({ questions }) {
+// When the last question is answered, onComplete(score, total) is called.
+export default function Quiz({ questions, onComplete }) {
   // What the student picked: { question number: option number }
   const [picks, setPicks] = useState({})
   const answered = Object.keys(picks).length
@@ -13,7 +14,12 @@ export default function Quiz({ questions }) {
   function pick(question, option) {
     // The first answer counts. "Try again" starts over.
     if (question in picks) return
-    setPicks({ ...picks, [question]: option })
+    const next = { ...picks, [question]: option }
+    setPicks(next)
+    if (Object.keys(next).length === questions.length) {
+      const finalScore = questions.filter((q, i) => next[i] === q.answer).length
+      onComplete?.(finalScore, questions.length)
+    }
   }
 
   return (
