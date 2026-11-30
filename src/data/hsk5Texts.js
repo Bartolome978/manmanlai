@@ -4,14 +4,19 @@
 // As in reading.js, '|' separates the tokens, and every token that is not punctuation
 // must have an entry in a glossary: [pinyin, simple Chinese definition, English].
 // Lessons 1-3 share the `glossary` below, so there a word has one entry for all three texts
-// and its meaning must fit everywhere it appears. Later lessons each live in their own file
-// in ./hsk5/ and carry their own `glossary`, which only has to fit that text.
+// and its meaning must fit everywhere it appears. From lesson 4 on, each text lives in its
+// own file in ./hsk5/ and carries its own `glossary`, which only has to fit that text.
+// There a token may also carry a sense after '#', such as '上#previous': the text shows '上'
+// and the popup uses the entry '上#previous', so a word used in two senses gets two popups.
 //
 // A text may set its own `title` and `english`; otherwise the lesson's deck title is shown.
 //
 // `questions` are the comprehension questions shown under the text. `answer` is the position
 // of the correct option, counting from 0.
 
+import lesson4 from './hsk5/lesson04.js'
+import lesson5 from './hsk5/lesson05.js'
+import lesson6 from './hsk5/lesson06.js'
 import lesson7 from './hsk5/lesson07.js'
 import lesson8 from './hsk5/lesson08.js'
 import lesson9 from './hsk5/lesson09.js'
@@ -247,6 +252,9 @@ const texts = [
       },
     ],
   },
+  lesson4,
+  lesson5,
+  lesson6,
   lesson7,
   lesson8,
   lesson9,
