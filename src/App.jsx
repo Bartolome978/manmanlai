@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import decks from './data/decks.js'
 import { canSpeak, speak } from './audio.js'
+import MascotMessage, { MascotIcon } from './Mascot.jsx'
 import Reading from './Reading.jsx'
 import { loadLastDeckId, loadProgress, saveLastDeckId, saveProgress } from './storage.js'
 import './App.css'
@@ -82,7 +83,10 @@ export default function App() {
   return (
     <main className="app">
       <header>
-        <h1>慢慢来</h1>
+        <div className="brand">
+          <MascotIcon size={44} />
+          <h1>慢慢来</h1>
+        </div>
         <p className="subtitle">màn màn lái · take it slow</p>
       </header>
 
@@ -168,8 +172,9 @@ export default function App() {
 
           {finished ? (
             <section className="done">
-              <h2>做得好! Well done!</h2>
-              <p>You went through all the cards.</p>
+              <MascotMessage title="做得好! Well done!">
+                You went through all the cards. 慢慢来, one card at a time.
+              </MascotMessage>
               <div className="actions">
                 <button className="secondary" onClick={() => restart(false)}>
                   Practise all
