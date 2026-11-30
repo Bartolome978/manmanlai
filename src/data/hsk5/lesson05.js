@@ -55,7 +55,7 @@ export default {
   ],
   glossary: {
     周六: ['zhōuliù', '星期六', 'Saturday'],
-    表哥: ['biǎogē', '妈妈或爸爸的姐妹的儿子，比自己大', 'older male cousin'],
+    表哥: ['biǎogē', '妈妈的兄弟姐妹或爸爸的姐妹的儿子，比自己大', 'older male cousin'],
     带: ['dài', '领着（人）去', 'to take (someone)'],
     我: ['wǒ', '说话的人自己', 'I, me'],
     和: ['hé', '跟', 'and'],
