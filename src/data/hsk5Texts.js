@@ -24,6 +24,7 @@ import lesson10 from './hsk5/lesson10.js'
 import lesson11 from './hsk5/lesson11.js'
 import lesson12 from './hsk5/lesson12.js'
 import lesson13 from './hsk5/lesson13.js'
+import lesson14 from './hsk5/lesson14.js'
 
 const texts = [
   {
@@ -263,6 +264,7 @@ const texts = [
   lesson11,
   lesson12,
   lesson13,
+  lesson14,
 ]
 
 export const glossary = {
