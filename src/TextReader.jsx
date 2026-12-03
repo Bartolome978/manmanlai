@@ -27,8 +27,9 @@ function toChunks(paragraph, glossary) {
 }
 
 // Shows one text. Hover, tap or keyboard-focus a word to see its popup.
+// A text may have `notes`, one per paragraph: { translation, explanation }, shown under it.
 export default function TextReader({ text }) {
-  const { title, english, glossary } = text
+  const { title, english, glossary, notes } = text
   const paragraphs = text.paragraphs.map((p) => toChunks(p, glossary))
   // The word whose popup is showing, and where to draw it. null means no popup.
   const [active, setActive] = useState(null)
@@ -119,6 +120,12 @@ export default function TextReader({ text }) {
                 })}
               </span>
             ))}
+            {notes?.[p] && (
+              <span className="reading-note" lang="en">
+                <span>{notes[p].translation}</span>
+                {notes[p].explanation && <span className="reading-note-explanation">{notes[p].explanation}</span>}
+              </span>
+            )}
           </p>
         ))}
 

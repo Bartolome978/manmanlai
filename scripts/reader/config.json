@@ -1,0 +1,5 @@
+{
+  "model": "sonnet",
+  "count": 4,
+  "sources": ["bbc", "sspai", "thepaper_fin", "thepaper_life"]
+}
