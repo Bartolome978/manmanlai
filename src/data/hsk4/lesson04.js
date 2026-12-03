@@ -16,6 +16,15 @@ export default {
     '没想到|，|过|了|几|天|，|我|的|电动车|在|半路|上|没|电|了|，|手机|也|只|剩|一点儿|电|，|信号|还|不|好|。|我|推|着|车|走|了|很|久|，|正|着急|的|时候|，|路边|一|家|小|饭馆|的|老板|走|出来|说|：|“|进来|充电|吧|，|免费|的|！|”|我|一|看|，|啊|，|他|就是|那天|在|医院|门口|接|奶奶|的|人|！|原来|他|是|奶奶|的|儿子|。|他|说|：|“|我|妈|说|了|，|那天|多亏|了|你|。|”',
     '那天|晚上|，|我|骑|着|充|好|电|的|电动车|回家|，|心里|想|：|人|和|人|之间|，|不|就是|应该|互相|帮助|吗|？|帮助|别人|的|时候|，|我们|自己|的|心情|也|会|更加|愉快|。',
   ],
+  // English, one string per paragraph (shown on request in the reader)
+  translation: [
+    "In our city, electric scooters are hugely popular. When they aren't going too far, people often choose to ride one: it's faster than a bicycle and cheaper than driving, and one charge lasts for dozens of kilometres. I ride an electric scooter to work every day too. On the way I pick up breakfast at a little shop and still get to the office just in time.",
+    "Last Friday morning it started pouring with rain. While I was stopped at a red light at the crossroads, I saw an old lady standing by the bus stop with a heavy bag in each hand. She looked as if she had no strength left. I parked my scooter, went over and asked, \"Where are you going, Granny? Let me help you.\"",
+    "It turned out she had just bought some food and fresh flowers at the market and was on her way to the hospital to visit her sick husband. But the bus was too crowded, and she couldn't get on with her bags. The hospital wasn't far, just between my office and her home. I said, \"Ride on my scooter, I'll take you there.\" She kept saying, \"How can I let you do that? It's too much trouble for you!\" I smiled and said, \"Don't mention it. Besides, it's on my way.\"",
+    "At the hospital entrance she wanted to pay me for the ride, but of course I didn't take her money. A small thing like that is nothing, I thought. But she insisted on having my contact details, saying she wanted to thank me properly later. In the end I wrote my phone number down for her. That day I got to work ten minutes late, but I was in a really good mood.",
+    "To my surprise, a few days later my scooter's battery ran out halfway, my phone had almost no battery left, and the signal was bad too. I pushed the scooter for a long time. Just as I was getting anxious, the owner of a small restaurant by the road came out and said, \"Come in and charge it, it's free!\" I looked at him: he was the man who had met the old lady at the hospital entrance that day! It turned out he was her son. He said, \"My mum told me you really saved the day for her.\"",
+    "That evening, as I rode home on my fully charged scooter, I thought: isn't helping each other exactly what people are supposed to do? When we help others, we feel happier ourselves too.",
+  ],
   questions: [
     {
       question: '根据第一段，很多人为什么喜欢骑电动车？',

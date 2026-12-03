@@ -15,6 +15,14 @@ export default {
     '不过|，|网络|在|改变|我们|生活|的|同时|，|也|带来|了|一些|新|问题|。|有|一|天|，|奶奶|接到|一|个|电话|，|对方|说|她|的|快递|丢|了|，|要|她|提供|身份证|号码|和|银行卡|密码|，|才|能|给|她|钱|。|奶奶|觉得|不|太|对|，|于是|先|给|我|打|了|电话|。|我|告诉|她|：|“|这|是|骗子|！|任何|人|问|您|要|密码|，|您|都|不能|随便|告诉|他|。|”',
     '后来|，|我们|一起|看|了|一|个|电视|节目|。|节目|里|说|，|现在|国家|正在|用|法律|、|技术|等|手段|，|对|个人|信息|进行|保护|；|可是|能否|保证|自己|的|信息|安全|，|最|重要|的|还是|自己|要|小心|。|奶奶|听|完|，|说|了|一|句|：|“|手机|是|个|好|东西|，|可是|不能|让|它|管|着|我|。|”|我|觉得|奶奶|说|得|真|对|。',
   ],
+  // English, one string per paragraph (shown on request in the reader)
+  translation: [
+    "My grandma is seventy this year. She used to carry only cash when she went out, and when she went shopping at the supermarket she had to queue for ages at the checkout. Last year I bought her a new phone and helped her download a few useful apps. I told her, \"You don't need to carry money to buy things any more. Just scan the code to pay; one tap of your finger is all it takes.\"",
+    "At first, Grandma didn't know her way around the phone at all and often pressed buttons at random. Once she even ordered ten cups of coffee by accident. But she worked hard at learning. Little by little, she not only learned to shop online but could also send parcels by herself. Every time a delivery arrived and the courier brought it right to the bottom of her building, she was as happy as a child.",
+    "Last month, Grandma wanted to visit an old friend on the east side of town, but she didn't know the roads over there. I taught her to use the map app: \"First type in where you're going, and the map will tell you how to get there. At a crossroads it will remind you whether to turn left or right.\" That day, Grandma found her friend's house all by herself. The map said the house was right across from the junction, and it was exactly right. She arrived just in time for lunch.",
+    "Still, while the internet changes our lives, it also brings some new problems. One day Grandma got a phone call. The caller said her parcel had been lost and that she had to give her ID number and bank card PIN before they could pay her compensation. Grandma felt something wasn't right, so she called me first. I told her, \"That's a scammer! If anyone asks you for your PIN, never just tell them.\"",
+    "Later we watched a TV programme together. It said the country is now using laws, technology and other means to protect people's personal information, but whether your information stays safe still depends most of all on being careful yourself. When it finished, Grandma said, \"A phone is a good thing, but I can't let it be the boss of me.\" I think Grandma is absolutely right.",
+  ],
   questions: [
     {
       question: '以前奶奶去超市购物时，有什么麻烦？',

@@ -18,6 +18,17 @@ export default {
     '九月|十二|日|　|晴',
     '今天|正式|入住|。|我|用|了|整个|上午|收拾|房间|，|同时|把|衣服|、|书|和|毛巾|都|放|好|了|。|下午|，|房东|阿姨|送|来|一|盆|小|花|，|笑|着|说|：|“|有|什么|问题|，|给|我|打|电话|就是|了|。|”|晚上|，|我|一个人|坐|在|客厅|里|写|日记|，|心里|有|一|种#kind|说不出|的|安全|感|。|虽然|这|房子|是|租|的|，|但是|从|今天|开始|，|我|在|这个|城市|有|了|自己|的|“|家|”|。',
   ],
+  // English, one string per paragraph (shown on request in the reader)
+  translation: [
+    "3 September, sunny",
+    "I graduated from university this summer and found a job at a company. The office is in the city centre, where rents are very high, and I'm afraid I can't afford them on my current salary. Because work starts early and I don't want to live too far away, I have to search for flats online every evening after work.",
+    "A friend suggested that I first decide on my ideal location, and then look at prices. I went through dozens of listings and finally found a small flat that's only twenty minutes from work by underground, and the rent isn't expensive at all. I phoned the landlord straight away.",
+    "6 September, cloudy",
+    "I went to see the flat today, and everything went smoothly. The landlord is a woman in her fifties, and she's very friendly. The flat isn't big, but it's very bright: the living room window faces south, and there are a few pots of flowers on the balcony. The kitchen has a new fridge and a washing machine too. She said, \"I used to rent this flat to a student. He left it very clean when he moved out, so you can move in next week.\" I asked, \"Can I pay the rent monthly?\" \"Yes, that's fine.\"",
+    "She also told me there's a supermarket, a hospital and a small park nearby, and that it's usually lively in the evenings, with people dancing and going for walks. I felt the place basically met all my needs, so I decided to take it on the spot.",
+    "12 September, sunny",
+    "Today I officially moved in. I spent the whole morning tidying the rooms and putting away my clothes, books and towels. In the afternoon, the landlady brought me a small pot of flowers and said with a smile, \"If there's any problem, just give me a call.\" In the evening I sat alone in the living room writing my diary, with a feeling of safety I can't quite put into words. Although the flat is rented, from today on I have my own \"home\" in this city.",
+  ],
   questions: [
     {
       question: '“我”为什么不想住得离公司太远？',

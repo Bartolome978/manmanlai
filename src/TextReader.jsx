@@ -28,8 +28,14 @@ function toChunks(paragraph, glossary) {
 
 // Shows one text. Hover, tap or keyboard-focus a word to see its popup.
 // A text may have `notes`, one per paragraph: { translation, explanation }, shown under it.
+// A text may have `translation`, one English string per paragraph. It stays hidden until the
+// reader shows it, all at once with the "Show English" button or one paragraph with its "EN" button.
 export default function TextReader({ text }) {
-  const { title, english, glossary, notes } = text
+  const { title, english, glossary, notes, translation } = text
+  // For each paragraph, whether its English is showing
+  const [revealed, setRevealed] = useState(() => text.paragraphs.map(() => false))
+  const allRevealed = revealed.every(Boolean)
+  const revealOne = (p) => setRevealed((r) => r.map((on, i) => (i === p ? !on : on)))
   const paragraphs = text.paragraphs.map((p) => toChunks(p, glossary))
   // The word whose popup is showing, and where to draw it. null means no popup.
   const [active, setActive] = useState(null)
@@ -89,6 +95,17 @@ export default function TextReader({ text }) {
         <p>{english}</p>
       </header>
 
+      {translation && (
+        <button
+          type="button"
+          className="reading-english-toggle"
+          aria-pressed={allRevealed}
+          onClick={() => setRevealed(revealed.map(() => !allRevealed))}
+        >
+          {allRevealed ? 'Hide English' : 'Show English'}
+        </button>
+      )}
+
       <article className="reading-text" lang="zh-CN" ref={textRef}>
         {paragraphs.map((chunks, p) => (
           <p key={p}>
@@ -120,6 +137,22 @@ export default function TextReader({ text }) {
                 })}
               </span>
             ))}
+            {translation && (
+              <button
+                type="button"
+                className="reading-english-one"
+                aria-pressed={revealed[p]}
+                aria-label={revealed[p] ? 'Hide English for this paragraph' : 'Show English for this paragraph'}
+                onClick={() => revealOne(p)}
+              >
+                EN
+              </button>
+            )}
+            {translation && revealed[p] && (
+              <span className="reading-note" lang="en">
+                {translation[p]}
+              </span>
+            )}
             {notes?.[p] && (
               <span className="reading-note" lang="en">
                 <span>{notes[p].translation}</span>
