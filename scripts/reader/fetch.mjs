@@ -211,7 +211,8 @@ async function makeLesson(cand) {
   if (!Array.isArray(lesson.adapted) || !Array.isArray(lesson.original)) throw new Error('reply is missing adapted/original')
   let result = check(lesson)
   let repaired = false
-  if (result.coverage < GATE || result.missing.length > 3) {
+  // A token with no glossary entry would show with no popup, glued to the word before it.
+  if (result.coverage < GATE || result.missing.length > 0) {
     console.log(`    first try ${pct(result.coverage)}, ${result.missing.length} missing glossary entries: one repair call`)
     const { data: fix, cost: c2 } = await askClaude({
       system: SYSTEM,
@@ -287,19 +288,23 @@ try {
     try {
       made = await makeLesson(cand)
     } catch (e) {
-      if (e instanceof UsageLimitError) throw e
+      if (e instanceof UsageLimitError) {
+        delete seen[cand.url] // not tried yet, so a later run can use it
+        throw e
+      }
       console.log(`  failed: ${e.message}`)
       seen[cand.url].result = 'error'
       report.push({ source: sourceId, url: cand.url, raw: cand.excerpt.coverage, final: null, kept: false })
       continue
     }
     const { lesson, result, repaired, cost } = made
-    const kept = result.coverage >= GATE && result.questionsOk
+    const kept = result.coverage >= GATE && result.questionsOk && result.missing.length === 0
     report.push({ source: sourceId, url: cand.url, raw: cand.excerpt.coverage, final: result.coverage, kept, repaired, cost })
     console.log(`  adapted coverage ${pct(result.coverage)}${repaired ? ' after repair' : ''}${cost ? `, $${cost.toFixed(3)}` : ''} -> ${kept ? 'kept' : 'dropped'}`)
     if (!kept) {
       seen[cand.url].result = 'dropped'
       if (!result.questionsOk) console.log('  (questions were not valid)')
+      if (result.missing.length) console.log(`  (no glossary entry for: ${result.missing.join(' ')})`)
       continue
     }
 
