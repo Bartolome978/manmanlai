@@ -6,7 +6,7 @@ import Reading from './Reading.jsx'
 import { loadLastDeckId, loadProgress, saveLastDeckId, saveProgress } from './storage.js'
 import './App.css'
 
-// Opens the deck you were studying last time, or the first deck if that one is gone.
+// Opens the deck you were studying last time, or the first deck (the main course) if that one is gone.
 function loadDeckId() {
   const saved = loadLastDeckId()
   return decks.some((d) => d.id === saved) ? saved : decks[0].id
@@ -48,6 +48,8 @@ export default function App() {
   const [flipped, setFlipped] = useState(false)
   const [showPinyin, setShowPinyin] = useState(false)
   const [showVocabList, setShowVocabList] = useState(false)
+  // Whether the Decks tab shows the archived (old HSK 5) decks. Open if you are studying one.
+  const [showArchive, setShowArchive] = useState(() => Boolean(currentDeck.archived))
 
   useEffect(() => saveProgress(progress), [progress])
   useEffect(() => saveLastDeckId(deckId), [deckId])
@@ -78,6 +80,39 @@ export default function App() {
     setIndex(0)
     setFlipped(false)
     setView('study')
+  }
+
+  // One unit heading and its decks, in the Decks tab
+  function renderDeckGroup({ group, decks: list }) {
+    return (
+      <div key={group} className="deck-group">
+        <h2 className="deck-group-title">{group}</h2>
+        {list.map((d) => {
+          const known = knownIn(d.words)
+          const percent = Math.round((known / d.words.length) * 100)
+          return (
+            <button
+              key={d.id}
+              className={`deck-item ${d.id === deckId ? 'current' : ''}`}
+              onClick={() => chooseDeck(d)}
+            >
+              <span className="deck-top">
+                <span className="deck-label">{d.label}</span>
+                {d.id === deckId && <span className="deck-badge">Studying</span>}
+              </span>
+              <span className="deck-title">{d.title}</span>
+              <span className="deck-english">{d.english}</span>
+              <span className="deck-bar" aria-hidden="true">
+                <span className="deck-bar-fill" style={{ width: `${percent}%` }} />
+              </span>
+              <span className="deck-count">
+                {known} / {d.words.length} known
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    )
   }
 
   return (
@@ -121,35 +156,11 @@ export default function App() {
         <Reading />
       ) : view === 'decks' ? (
         <section className="deck-list">
-          {groupDecks(decks).map(({ group, decks: groupList }) => (
-            <div key={group} className="deck-group">
-              <h2 className="deck-group-title">{group}</h2>
-              {groupList.map((d) => {
-                const known = knownIn(d.words)
-                const percent = Math.round((known / d.words.length) * 100)
-                return (
-                  <button
-                    key={d.id}
-                    className={`deck-item ${d.id === deckId ? 'current' : ''}`}
-                    onClick={() => chooseDeck(d)}
-                  >
-                    <span className="deck-top">
-                      <span className="deck-label">{d.label}</span>
-                      {d.id === deckId && <span className="deck-badge">Studying</span>}
-                    </span>
-                    <span className="deck-title">{d.title}</span>
-                    <span className="deck-english">{d.english}</span>
-                    <span className="deck-bar" aria-hidden="true">
-                      <span className="deck-bar-fill" style={{ width: `${percent}%` }} />
-                    </span>
-                    <span className="deck-count">
-                      {known} / {d.words.length} known
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          ))}
+          {groupDecks(decks.filter((d) => !d.archived)).map(renderDeckGroup)}
+          <button className="archive-toggle" onClick={() => setShowArchive(!showArchive)} aria-expanded={showArchive}>
+            {showArchive ? 'Hide archive' : '存档 Archive · old HSK 5 decks'}
+          </button>
+          {showArchive && groupDecks(decks.filter((d) => d.archived)).map(renderDeckGroup)}
         </section>
       ) : (
         <>
