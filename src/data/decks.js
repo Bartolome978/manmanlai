@@ -1,4 +1,6 @@
 import starterWords from './words.js'
+import book4a, { BOOK_4A } from './hsk4/book4a.js'
+import hsk4List from './hsk4/wordList.js'
 
 // Each word is written as [id, hanzi, pinyin, english] to keep this file easy to edit.
 // The id (for example 'hsk5-l1-03') is the word's permanent name: progress is saved
@@ -11,7 +13,35 @@ function toWords(rows) {
   return rows.map(([id, hanzi, pinyin, english]) => ({ id, hanzi, pinyin, english }))
 }
 
+// The official New HSK 4 list, cut into decks of 50 words in the list's own order.
+// Word ids carry the official number, e.g. 'hsk4-w0137' is word 137 of the list.
+const LIST_DECK_SIZE = 50
+const hsk4ListDecks = []
+for (let start = 0; start < hsk4List.length; start += LIST_DECK_SIZE) {
+  const rows = hsk4List.slice(start, start + LIST_DECK_SIZE)
+  const first = rows[0][0]
+  const last = rows[rows.length - 1][0]
+  hsk4ListDecks.push({
+    id: `hsk4-list-${first}`,
+    group: '新HSK 4 · 官方词汇表 Official word list',
+    label: `No. ${first}–${last}`,
+    title: `${rows[0][1]} … ${rows[rows.length - 1][1]}`,
+    english: `Official list, words ${first} to ${last}`,
+    words: rows.map(([no, hanzi, pinyin, english]) => ({
+      id: `hsk4-w${String(no).padStart(4, '0')}`,
+      hanzi,
+      pinyin,
+      english,
+    })),
+  })
+}
+
+// The main course comes first: New HSK 4 (book 4A, then the official list).
+// The old HSK 5 decks further down are archived: the Decks tab hides them behind
+// an "Archive" button, but they and their saved progress are kept.
 const decks = [
+  ...book4a.map((lesson) => ({ ...lesson, group: BOOK_4A, words: toWords(lesson.words) })),
+  ...hsk4ListDecks,
   {
     id: 'starter',
     group: 'Starter',
@@ -1755,6 +1785,9 @@ const decks = [
     ]),
   },
 ]
+
+// Mark every old HSK 5 deck as archived.
+for (const deck of decks) if (deck.id.startsWith('hsk5-')) deck.archived = true
 
 // Safety net: two words with the same id would share progress, so stop right away if that
 // ever happens (it shows up as an error while you run the app).

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import decks from './data/decks.js'
+import hsk4Texts from './data/hsk4Texts.js'
 import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
 import story, { glossary as storyGlossary } from './data/reading.js'
 import MascotMessage from './Mascot.jsx'
@@ -12,26 +13,40 @@ import './Reading.css'
 const STORY_ID = 'story'
 const storyText = { ...story, glossary: storyGlossary }
 
-const DISCLAIMER =
-  'These texts use at least 90% of each HSK 5 lesson’s vocabulary list, but they are not the original textbook texts.'
+const disclaimerFor = (level) =>
+  `These texts use at least 90% of each ${level} lesson’s vocabulary list, but they are not the original textbook texts.`
 
 // The theme and lesson number of each text come from that lesson's flashcard deck,
 // and so does the title, unless the text has its own.
-const lessons = hsk5Texts.map((text) => {
-  const deck = decks.find((d) => d.id === text.lesson)
-  const { title = deck.title, english = deck.english, paragraphs, questions, glossary = hsk5Glossary } = text
-  return {
-    id: deck.id,
-    theme: deck.group,
-    label: deck.label,
-    title,
-    english,
-    paragraphs,
-    questions,
-    glossary,
-  }
-})
-const themes = [...new Set(lessons.map((l) => l.theme))]
+function toLessons(texts, defaultGlossary) {
+  return texts.map((text) => {
+    const deck = decks.find((d) => d.id === text.lesson)
+    const { title = deck.title, english = deck.english, paragraphs, questions, glossary = defaultGlossary } = text
+    return { id: deck.id, theme: deck.group, label: deck.label, title, english, paragraphs, questions, glossary }
+  })
+}
+
+// Each course is one list of texts. The main course comes first; archived courses only
+// show in the menu after pressing "Archive".
+const courses = [
+  {
+    id: 'hsk4',
+    label: 'New HSK 4 texts',
+    title: '新HSK 4 阅读',
+    english: 'New HSK 4 reading (book 4A)',
+    disclaimer: disclaimerFor('New HSK 4'),
+    lessons: toLessons(hsk4Texts),
+  },
+  {
+    id: 'hsk5',
+    archived: true,
+    label: 'HSK 5 texts · archived',
+    title: 'HSK 5 阅读',
+    english: 'Old HSK 5 reading',
+    disclaimer: disclaimerFor('HSK 5'),
+    lessons: toLessons(hsk5Texts, hsk5Glossary),
+  },
+]
 
 // Where a text stands, from its saved entry (see storage.js):
 // 'pending' (not finished yet), 'read' (read, questions not done) or 'done' (questions done)
@@ -116,8 +131,10 @@ function BackButton({ children, onClick }) {
 }
 
 export default function Reading() {
-  // Which screen is showing: 'menu', 'hsk5' (list of texts), 'story', or a lesson id
+  // Which screen is showing: 'menu', a course id (its list of texts), 'story', or a lesson id
   const [screen, setScreen] = useState('menu')
+  // Whether the menu shows the archived courses
+  const [showArchive, setShowArchive] = useState(false)
   // How far down the list of texts was scrolled, so that going back returns to the same place
   const listScroll = useRef(0)
   // What has been read and solved: { [text id]: entry } (see storage.js)
@@ -125,10 +142,12 @@ export default function Reading() {
   // Goes up on every Reset. It is part of the quiz's key, so a reset quiz starts empty.
   const [resets, setResets] = useState(0)
 
+  const openCourse = courses.find((c) => c.id === screen)
+
   // A new screen starts at the top. The list returns to where you left it.
   useLayoutEffect(() => {
-    window.scrollTo(0, screen === 'hsk5' ? listScroll.current : 0)
-  }, [screen])
+    window.scrollTo(0, openCourse ? listScroll.current : 0)
+  }, [screen, openCourse])
 
   // Changes one text's entry and saves. `change` gets the old entry and returns the new one,
   // or null to forget the text.
@@ -156,27 +175,33 @@ export default function Reading() {
     )
   }
 
-  const done = lessons.filter((l) => statusOf(progress[l.id]) === 'done').length
-  const readOnly = lessons.filter((l) => statusOf(progress[l.id]) === 'read').length
+  const doneIn = (lessons) => lessons.filter((l) => statusOf(progress[l.id]) === 'done').length
 
   function openLesson(id) {
     listScroll.current = window.scrollY
     setScreen(id)
   }
 
+  function courseItem(course) {
+    return (
+      <MenuItem
+        key={course.id}
+        label={course.label}
+        title={course.title}
+        english={course.english}
+        note={`${doneIn(course.lessons)} of ${course.lessons.length} done`}
+        onClick={() => {
+          listScroll.current = 0
+          setScreen(course.id)
+        }}
+      />
+    )
+  }
+
   if (screen === 'menu') {
     return (
       <section className="deck-list">
-        <MenuItem
-          label="HSK 5 texts"
-          title="HSK 5 阅读"
-          english="HSK 5 reading"
-          note={`${done} of ${lessons.length} done`}
-          onClick={() => {
-            listScroll.current = 0
-            setScreen('hsk5')
-          }}
-        />
+        {courses.filter((c) => !c.archived).map(courseItem)}
         <MenuItem
           label="Short story"
           title={story.title}
@@ -184,15 +209,23 @@ export default function Reading() {
           entry={progress[STORY_ID]}
           onClick={() => setScreen('story')}
         />
+        <button className="archive-toggle" onClick={() => setShowArchive(!showArchive)} aria-expanded={showArchive}>
+          {showArchive ? 'Hide archive' : '存档 Archive · old HSK 5 texts'}
+        </button>
+        {showArchive && courses.filter((c) => c.archived).map(courseItem)}
       </section>
     )
   }
 
-  if (screen === 'hsk5') {
+  if (openCourse) {
+    const { lessons, disclaimer } = openCourse
+    const done = doneIn(lessons)
+    const readOnly = lessons.filter((l) => statusOf(progress[l.id]) === 'read').length
+    const themes = [...new Set(lessons.map((l) => l.theme))]
     return (
       <section className="deck-list">
         <BackButton onClick={() => setScreen('menu')}>Reading</BackButton>
-        <p className="reading-disclaimer">{DISCLAIMER}</p>
+        <p className="reading-disclaimer">{disclaimer}</p>
         {done === lessons.length && (
           <div className="reading-all-done">
             <MascotMessage title="全部完成! All texts done!">
@@ -232,16 +265,17 @@ export default function Reading() {
     )
   }
 
-  const lesson = lessons.find((l) => l.id === screen)
+  const course = courses.find((c) => c.lessons.some((l) => l.id === screen))
+  const lesson = course?.lessons.find((l) => l.id === screen)
   const id = lesson ? lesson.id : STORY_ID
   return (
     <section className="reading">
-      <BackButton onClick={() => setScreen(lesson ? 'hsk5' : 'menu')}>
-        {lesson ? 'HSK 5 reading' : 'Reading'}
+      <BackButton onClick={() => setScreen(course ? course.id : 'menu')}>
+        {course ? course.title : 'Reading'}
       </BackButton>
       <TextReader text={lesson ?? storyText} />
       <TextStatus entry={progress[id]} onMarkRead={() => markRead(id)} onReset={() => reset(id)} />
-      {lesson && <p className="reading-disclaimer">{DISCLAIMER}</p>}
+      {lesson && <p className="reading-disclaimer">{course.disclaimer}</p>}
       {lesson && (
         <Quiz
           key={`${lesson.id}-${resets}`}

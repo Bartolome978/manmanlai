@@ -530,3 +530,15 @@ h1 {
     border-top: 1px solid var(--border);
   }
 }
+/* The button that shows or hides the archived (old HSK 5) decks and texts */
+.archive-toggle {
+  align-self: center;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
