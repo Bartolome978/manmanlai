@@ -224,6 +224,43 @@
   cursor: pointer;
 }
 
+/* "Show English" for texts with a translation */
+.reading-english-toggle {
+  align-self: center;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reading-english-toggle[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.reading-english-one {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  text-indent: 0;
+  vertical-align: middle;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reading-english-one[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 /* ---- Interest reader ---- */
 /* Under each sentence of an original excerpt: its translation and a short explanation */
 .reading-note {

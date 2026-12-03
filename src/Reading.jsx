@@ -23,8 +23,8 @@ const disclaimerFor = (level) =>
 function toLessons(texts, defaultGlossary) {
   return texts.map((text) => {
     const deck = decks.find((d) => d.id === text.lesson)
-    const { title = deck.title, english = deck.english, paragraphs, questions, glossary = defaultGlossary } = text
-    return { id: deck.id, theme: deck.group, label: deck.label, title, english, paragraphs, questions, glossary }
+    const { title = deck.title, english = deck.english, paragraphs, translation, questions, glossary = defaultGlossary } = text
+    return { id: deck.id, theme: deck.group, label: deck.label, title, english, paragraphs, translation, questions, glossary }
   })
 }
 
@@ -299,7 +299,7 @@ export default function Reading() {
       <BackButton onClick={() => setScreen(course ? course.id : 'menu')}>
         {course ? course.title : 'Reading'}
       </BackButton>
-      <TextReader text={lesson ?? storyText} />
+      <TextReader key={id} text={lesson ?? storyText} />
       <TextStatus entry={progress[id]} onMarkRead={() => markRead(id)} onReset={() => reset(id)} />
       {lesson && <p className="reading-disclaimer">{course.disclaimer}</p>}
       {lesson && (
