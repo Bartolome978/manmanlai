@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import decks from './data/decks.js'
 import hsk4Texts from './data/hsk4Texts.js'
 import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
+import interestArticles from './data/localArticles.js'
+import InterestReader from './InterestReader.jsx'
 import story, { glossary as storyGlossary } from './data/reading.js'
 import MascotMessage from './Mascot.jsx'
 import Quiz from './Quiz.jsx'
@@ -76,7 +78,7 @@ function StatusBadge({ entry }) {
 }
 
 // A big button in a menu. It reuses the look of the deck list.
-function MenuItem({ label, title, english, entry, note, onClick }) {
+export function MenuItem({ label, title, english, entry, note, onClick }) {
   return (
     <button type="button" className={`deck-item reading-item is-${statusOf(entry)}`} onClick={onClick}>
       <span className="deck-top">
@@ -93,7 +95,7 @@ function MenuItem({ label, title, english, entry, note, onClick }) {
 }
 
 // Under a text: a "Mark as read" button, or what has been achieved and a way to reset it.
-function TextStatus({ entry, onMarkRead, onReset }) {
+export function TextStatus({ entry, onMarkRead, onReset }) {
   const status = statusOf(entry)
   if (status === 'pending')
     return (
@@ -122,7 +124,7 @@ function TextStatus({ entry, onMarkRead, onReset }) {
   )
 }
 
-function BackButton({ children, onClick }) {
+export function BackButton({ children, onClick }) {
   return (
     <button type="button" className="reading-back" onClick={onClick}>
       ‹ {children}
@@ -209,11 +211,35 @@ export default function Reading() {
           entry={progress[STORY_ID]}
           onClick={() => setScreen('story')}
         />
+        {/* Local articles from `npm run reader:fetch`. The public build has none, so it hides this. */}
+        {(interestArticles.length > 0 || import.meta.env.DEV) && (
+          <MenuItem
+            label="Interest reader"
+            title="兴趣阅读"
+            english="Real articles, adapted to your level"
+            note={`${interestArticles.length} articles`}
+            onClick={() => setScreen('interest')}
+          />
+        )}
         <button className="archive-toggle" onClick={() => setShowArchive(!showArchive)} aria-expanded={showArchive}>
           {showArchive ? 'Hide archive' : '存档 Archive · old HSK 5 texts'}
         </button>
         {showArchive && courses.filter((c) => c.archived).map(courseItem)}
       </section>
+    )
+  }
+
+  // The interest reader (its list, and the article that is open)
+  if (screen === 'interest') {
+    return (
+      <InterestReader
+        progress={progress}
+        resets={resets}
+        onBack={() => setScreen('menu')}
+        onMarkRead={markRead}
+        onReset={reset}
+        onQuizDone={finishQuiz}
+      />
     )
   }
 

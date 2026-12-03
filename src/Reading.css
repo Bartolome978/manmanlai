@@ -223,3 +223,69 @@
   border: none;
   cursor: pointer;
 }
+
+/* ---- Interest reader ---- */
+/* Under each sentence of an original excerpt: its translation and a short explanation */
+.reading-note {
+  display: block;
+  text-indent: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.reading-note > span {
+  display: block;
+}
+
+.reading-note .reading-note-explanation {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.reading-toggle {
+  display: flex;
+  align-self: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.reading-toggle button {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reading-toggle button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.reading-source {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.reading-source a {
+  color: var(--accent);
+}
+
+.interest-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.interest-item .reading-source {
+  text-align: right;
+}
