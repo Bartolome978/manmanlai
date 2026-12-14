@@ -5,6 +5,7 @@ import hsk5Texts, { glossary as hsk5Glossary } from './data/hsk5Texts.js'
 import interestArticles from './data/localArticles.js'
 import InterestReader from './InterestReader.jsx'
 import story, { glossary as storyGlossary } from './data/reading.js'
+import translations from './data/translations.js'
 import MascotMessage from './Mascot.jsx'
 import Quiz from './Quiz.jsx'
 import TextReader from './TextReader.jsx'
@@ -13,7 +14,7 @@ import './Reading.css'
 
 // The id the short story's progress is saved under
 const STORY_ID = 'story'
-const storyText = { ...story, glossary: storyGlossary }
+const storyText = { ...story, glossary: storyGlossary, translation: translations[STORY_ID] }
 
 const disclaimerFor = (level) =>
   `These texts use at least 90% of each ${level} lesson’s vocabulary list, but they are not the original textbook texts.`
@@ -24,7 +25,17 @@ function toLessons(texts, defaultGlossary) {
   return texts.map((text) => {
     const deck = decks.find((d) => d.id === text.lesson)
     const { title = deck.title, english = deck.english, paragraphs, questions, glossary = defaultGlossary } = text
-    return { id: deck.id, theme: deck.group, label: deck.label, title, english, paragraphs, questions, glossary }
+    return {
+      id: deck.id,
+      theme: deck.group,
+      label: deck.label,
+      title,
+      english,
+      paragraphs,
+      translation: translations[deck.id],
+      questions,
+      glossary,
+    }
   })
 }
 
