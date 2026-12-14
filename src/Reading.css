@@ -38,6 +38,50 @@
   text-indent: 2em;
 }
 
+/* ---- Translation beside the text ---- */
+/* The button sits centred between the title and the text */
+.reading-translate {
+  align-self: center;
+}
+
+/* With the translation on, the reading area grows to fit two columns, still centred */
+.reading:has(.with-translation) {
+  width: min(1200px, 100vw - 32px);
+}
+
+/* Each paragraph and its translation share a row, so they always start side by side */
+.with-translation .reading-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.reading-translation {
+  padding-left: 32px;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+}
+
+/* Same margin as the Chinese, but no first-line indent */
+.reading-text p.reading-translation {
+  text-indent: 0;
+}
+
+/* Too narrow for two columns: each translation goes under its paragraph instead */
+@media (max-width: 720px) {
+  .with-translation .reading-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .reading-text p.reading-translation {
+    margin-top: -4px;
+    padding-left: 12px;
+  }
+}
+
 .reading-chunk {
   white-space: nowrap;
 }

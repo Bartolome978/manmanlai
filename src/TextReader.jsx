@@ -28,9 +28,15 @@ function toChunks(paragraph, glossary) {
 
 // Shows one text. Hover, tap or keyboard-focus a word to see its popup.
 // A text may have `notes`, one per paragraph: { translation, explanation }, shown under it.
+// A text may also have `translation`, one English string per paragraph. Then a button
+// shows it in a second column, to the right of the Chinese.
 export default function TextReader({ text }) {
-  const { title, english, glossary, notes } = text
+  const { title, english, glossary, notes, translation } = text
   const paragraphs = text.paragraphs.map((p) => toChunks(p, glossary))
+  // A translation that doesn't match the text paragraph for paragraph would line up wrongly
+  const hasTranslation = translation?.length === paragraphs.length
+  const [showTranslation, setShowTranslation] = useState(false)
+  const translated = hasTranslation && showTranslation
   // The word whose popup is showing, and where to draw it. null means no popup.
   const [active, setActive] = useState(null)
   const textRef = useRef(null)
@@ -89,44 +95,71 @@ export default function TextReader({ text }) {
         <p>{english}</p>
       </header>
 
-      <article className="reading-text" lang="zh-CN" ref={textRef}>
+      {hasTranslation && (
+        <button
+          type="button"
+          className={`pinyin-toggle reading-translate ${translated ? 'on' : ''}`}
+          aria-pressed={translated}
+          onClick={() => {
+            setActive(null) // the words move, so an open popup would be in the wrong place
+            setShowTranslation(!translated)
+          }}
+        >
+          <span className="pinyin-toggle-icon">译</span>
+          {translated ? 'Hide translation' : 'Show translation'}
+        </button>
+      )}
+
+      <article
+        className={`reading-text ${translated ? 'with-translation' : ''}`}
+        lang="zh-CN"
+        ref={textRef}
+      >
         {paragraphs.map((chunks, p) => (
-          <p key={p}>
-            {chunks.map((chunk, c) => (
-              <span key={c} className="reading-chunk">
-                {chunk.map((token, t) => {
-                  if (!glossary[token]) return token
-                  const id = `${p}-${c}-${t}`
-                  return (
-                    <button
-                      key={id}
-                      data-id={id}
-                      data-token={token}
-                      type="button"
-                      className={`reading-word ${active?.id === id ? 'active' : ''}`}
-                      aria-describedby={active?.id === id ? 'reading-popup' : undefined}
-                      // A finger also "enters" an element, so only react to a real mouse here.
-                      onPointerEnter={(e) =>
-                        e.pointerType === 'mouse' && show(id, token, e.currentTarget)
-                      }
-                      onPointerLeave={(e) => e.pointerType === 'mouse' && leave()}
-                      onClick={(e) => show(id, token, e.currentTarget)}
-                      onFocus={(e) => show(id, token, e.currentTarget)}
-                      onBlur={hide}
-                    >
-                      {shown(token)}
-                    </button>
-                  )
-                })}
-              </span>
-            ))}
-            {notes?.[p] && (
-              <span className="reading-note" lang="en">
-                <span>{notes[p].translation}</span>
-                {notes[p].explanation && <span className="reading-note-explanation">{notes[p].explanation}</span>}
-              </span>
+          // One row per paragraph: the Chinese, and when the translation is on, the English beside it
+          <div key={p} className="reading-row">
+            <p>
+              {chunks.map((chunk, c) => (
+                <span key={c} className="reading-chunk">
+                  {chunk.map((token, t) => {
+                    if (!glossary[token]) return token
+                    const id = `${p}-${c}-${t}`
+                    return (
+                      <button
+                        key={id}
+                        data-id={id}
+                        data-token={token}
+                        type="button"
+                        className={`reading-word ${active?.id === id ? 'active' : ''}`}
+                        aria-describedby={active?.id === id ? 'reading-popup' : undefined}
+                        // A finger also "enters" an element, so only react to a real mouse here.
+                        onPointerEnter={(e) =>
+                          e.pointerType === 'mouse' && show(id, token, e.currentTarget)
+                        }
+                        onPointerLeave={(e) => e.pointerType === 'mouse' && leave()}
+                        onClick={(e) => show(id, token, e.currentTarget)}
+                        onFocus={(e) => show(id, token, e.currentTarget)}
+                        onBlur={hide}
+                      >
+                        {shown(token)}
+                      </button>
+                    )
+                  })}
+                </span>
+              ))}
+              {notes?.[p] && (
+                <span className="reading-note" lang="en">
+                  <span>{notes[p].translation}</span>
+                  {notes[p].explanation && <span className="reading-note-explanation">{notes[p].explanation}</span>}
+                </span>
+              )}
+            </p>
+            {translated && (
+              <p className="reading-translation" lang="en">
+                {translation[p]}
+              </p>
             )}
-          </p>
+          </div>
         ))}
 
         {entry && (
