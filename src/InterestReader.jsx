@@ -21,10 +21,12 @@ function SourceLink({ article }) {
 
 // One article. "Adapted" is the rewrite at 90%+ known words (the quiz is about it);
 // "Original" is the real excerpt, sentence by sentence, with a translation and a note.
+// Published articles (the hosted app) have no original: only the link to it, so no toggle.
 function Article({ article, entry, quizKey, onBack, onMarkRead, onReset, onQuizDone }) {
   const [view, setView] = useState('adapted')
+  const hasOriginal = Array.isArray(article.original)
   const text =
-    view === 'adapted'
+    view === 'adapted' || !hasOriginal
       ? article
       : {
           title: article.title_original,
@@ -36,14 +38,16 @@ function Article({ article, entry, quizKey, onBack, onMarkRead, onReset, onQuizD
   return (
     <section className="reading">
       <BackButton onClick={onBack}>Interest reader</BackButton>
-      <div className="reading-toggle" role="group" aria-label="Version">
-        <button type="button" aria-pressed={view === 'adapted'} onClick={() => setView('adapted')}>
-          改写 Adapted
-        </button>
-        <button type="button" aria-pressed={view === 'original'} onClick={() => setView('original')}>
-          原文 Original
-        </button>
-      </div>
+      {hasOriginal && (
+        <div className="reading-toggle" role="group" aria-label="Version">
+          <button type="button" aria-pressed={view === 'adapted'} onClick={() => setView('adapted')}>
+            改写 Adapted
+          </button>
+          <button type="button" aria-pressed={view === 'original'} onClick={() => setView('original')}>
+            原文 Original
+          </button>
+        </div>
+      )}
       <TextReader text={text} />
       <SourceLink article={article} />
       <TextStatus entry={entry} onMarkRead={onMarkRead} onReset={onReset} />
@@ -80,7 +84,10 @@ export default function InterestReader({ progress, resets, onBack, onMarkRead, o
     <section className="deck-list">
       <BackButton onClick={onBack}>Reading</BackButton>
       <p className="reading-disclaimer">
-        Real articles, rewritten to at least 90% New HSK 1-4 words. They stay on this computer.
+        Real articles, rewritten to at least 90% New HSK 1-4 words.{' '}
+        {import.meta.env.DEV
+          ? 'Originals stay on this computer; published ones show only the adapted text and a link.'
+          : 'Tap the link under an article to read the original on its site.'}
       </p>
       {articles.length === 0 && (
         <p className="reading-disclaimer">
