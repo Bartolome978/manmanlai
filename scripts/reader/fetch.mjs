@@ -222,8 +222,9 @@ async function makeLesson(cand) {
   let repaired = false
   // A token with no glossary entry would show with no popup, glued to the word before it.
   // Copied sentences are rewritten too.
-  if (result.coverage < GATE || result.missing.length > 0 || result.copied.length > 0) {
-    console.log(`    first try ${pct(result.coverage)}, ${result.missing.length} missing glossary entries, ${result.copied.length} copied sentences: one repair call`)
+  // Up to two repair calls: the first often leaves a token or two without a glossary entry.
+  for (let attempt = 1; attempt <= 2 && (result.coverage < GATE || result.missing.length > 0 || result.copied.length > 0); attempt++) {
+    console.log(`    ${attempt === 1 ? 'first try' : 'after repair'} ${pct(result.coverage)}, ${result.missing.length} missing glossary entries, ${result.copied.length} copied sentences: repair call ${attempt}`)
     const { data: fix, cost: c2 } = await askClaude({
       system: SYSTEM,
       prompt: repairPrompt(lesson, result.failing, result.missing, result.copied),
