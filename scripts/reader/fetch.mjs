@@ -4,6 +4,7 @@
 //   npm run reader:fetch -- --model haiku      haiku | sonnet | opus
 //   npm run reader:fetch -- --count 2 --sources bbc,sspai
 //   npm run reader:fetch -- --api              use the Anthropic API (also chosen when ANTHROPIC_API_KEY is set)
+//   npm run reader:fetch -- --redo <id>,<id>   adapt these saved articles again, from the same link
 //
 // Defaults live in scripts/reader/config.json. Articles are written to src/data/local/articles/,
 // which is gitignored: the text is copyrighted and must never be committed or deployed.
@@ -14,6 +15,7 @@ import { parseArgs } from 'node:util'
 import { SOURCES, extract } from './sources.mjs'
 import { loadKnownWords, makeScorer, sentences } from './score.mjs'
 import { askClaude, useApi, UsageLimitError } from './claude.mjs'
+import { checkOverlap, copiedSentences, describeOverlap, MAX_RUN } from './overlap.mjs'
 
 const GATE = 0.9 // adapted text must reach this WORDS coverage
 const MIN_CHARS = 600
@@ -33,6 +35,7 @@ const { values: opts } = parseArgs({
     count: { type: 'string', default: String(config.count) },
     sources: { type: 'string', default: config.sources.join(',') },
     api: { type: 'boolean', default: false },
+    redo: { type: 'string', default: '' },
   },
 })
 if (!['haiku', 'sonnet', 'opus'].includes(opts.model) && !opts.model.startsWith('claude-'))
@@ -113,7 +116,8 @@ THE LESSON OBJECT:
 
 RULES
 - "adapted": rewrite the excerpt so that at least 95% of the word tokens (not counting punctuation, numbers, Latin letters or names) are ALLOWED WORDS.
-  Keep the facts, their order and the tone. Keep original sentences that already pass. Simplify the others: shorter sentences, allowed words, no written-register words such as 于 其 及 以 据 则 至 便 (use 在 他的 和 用 根据 就 到).
+  Keep the facts, their order and the tone, but REWRITE EVERY SENTENCE in your own words: new sentence structure, new word order, shorter sentences, allowed words, no written-register words such as 于 其 及 以 据 则 至 便 (use 在 他的 和 用 根据 就 到).
+  NEVER copy a sentence from the excerpt, even one that already uses allowed words, and never copy a run of more than 10 characters (counting punctuation, numbers and Latin letters). The original is copyrighted; only the rewrite may be published. Retell quotes in reported speech (他说……) instead of quoting them, and do not copy long lists of names or numbers: summarise them.
   Do not add facts. Up to ${MAX_KEEP_WORDS} topic words outside the list may stay; list each one in "newWords". Keep about the same length as the excerpt.
 - "original": every sentence of the excerpt, in order, character for character (do not fix or simplify), one entry per sentence.
 - Tokens: split into words the way a dictionary would (jieba-style). Punctuation is its own token. Keep allowed words whole.
@@ -137,8 +141,8 @@ Topic words you may keep (list them in "newWords" if you do): ${keepWords.join('
 Return the lesson object.`
 }
 
-function repairPrompt(lesson, failing, missing) {
-  return `This adapted text is still too hard. Fix it.
+function repairPrompt(lesson, failing, missing, copied) {
+  return `This adapted text is still too hard, or copies the original. Fix it.
 
 CURRENT "adapted":
 ${JSON.stringify(lesson.adapted, null, 1)}
@@ -146,6 +150,7 @@ ${JSON.stringify(lesson.adapted, null, 1)}
 Sentences under 95% allowed words, with the words that are not allowed:
 ${failing.map((f) => `- ${f.text}   <- ${f.unknown.join(' ')}`).join('\n') || '(none)'}
 ${missing.length ? `Tokens with no glossary entry: ${missing.join(' ')}` : ''}
+${copied.length ? `Sentences that copy the original word for word. Rewrite each one completely in your own words (new structure, no run of more than 10 characters from the original; summarise lists, retell quotes):\n${copied.map((c) => `- ${c}`).join('\n')}` : ''}
 
 Replace the words that are not allowed (keep at most ${MAX_KEEP_WORDS} topic words, all listed in "newWords").
 Reply with ONE JSON object: {"adapted": [...all paragraphs...], "glossary": {only NEW entries needed}, "names": [...], "newWords": [...]}`
@@ -180,7 +185,11 @@ function check(lesson) {
     lesson.questions.every(
       (q) => q.question && q.options?.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4,
     )
-  return { coverage: result.coverage, failing, missing, questionsOk, unknown: result.unknown }
+  // Copyright: how much is copied word for word from the original (see overlap.mjs)
+  const copy = { paragraphs: lesson.adapted, questions: lesson.questions, newWords: lesson.newWords, original: lesson.original }
+  const overlap = checkOverlap(copy)
+  const copied = copiedSentences(copy)
+  return { coverage: result.coverage, failing, missing, questionsOk, unknown: result.unknown, overlap, copied }
 }
 
 // ---- One article ----
@@ -212,11 +221,12 @@ async function makeLesson(cand) {
   let result = check(lesson)
   let repaired = false
   // A token with no glossary entry would show with no popup, glued to the word before it.
-  if (result.coverage < GATE || result.missing.length > 0) {
-    console.log(`    first try ${pct(result.coverage)}, ${result.missing.length} missing glossary entries: one repair call`)
+  // Copied sentences are rewritten too.
+  if (result.coverage < GATE || result.missing.length > 0 || result.copied.length > 0) {
+    console.log(`    first try ${pct(result.coverage)}, ${result.missing.length} missing glossary entries, ${result.copied.length} copied sentences: one repair call`)
     const { data: fix, cost: c2 } = await askClaude({
       system: SYSTEM,
-      prompt: repairPrompt(lesson, result.failing, result.missing),
+      prompt: repairPrompt(lesson, result.failing, result.missing, result.copied),
       model: opts.model,
       api: opts.api,
     })
@@ -235,29 +245,42 @@ async function makeLesson(cand) {
 
 const sourceIds = opts.sources.split(',').map((s) => s.trim()).filter(Boolean)
 for (const s of sourceIds) if (!SOURCES[s]) throw new Error(`unknown source ${s} (known: ${Object.keys(SOURCES).join(', ')})`)
-const count = Number(opts.count)
+// --redo: the saved articles to adapt again, each from its own source and link, keeping its id
+const redo = opts.redo
+  .split(',')
+  .map((s) => s.trim().replace(/\.json$/, ''))
+  .filter(Boolean)
+  .map((id) => {
+    const file = new URL(`${id}.json`, outDir)
+    if (!existsSync(file)) throw new Error(`--redo: no saved article ${id} in src/data/local/articles/`)
+    const { source, url } = JSON.parse(readFileSync(file, 'utf8'))
+    return { sourceId: source, url, id }
+  })
+const count = redo.length || Number(opts.count)
 // One per source, round-robin, until `count`
-const plan = Array.from({ length: count }, (_, i) => sourceIds[i % sourceIds.length])
+const plan = redo.length ? redo : Array.from({ length: count }, (_, i) => ({ sourceId: sourceIds[i % sourceIds.length] }))
 
 console.log(`Interest reader: ${count} article(s), model ${opts.model} via ${useApi(opts.api) ? 'Anthropic API' : 'claude -p'}, ${known.size} known words`)
 const report = []
 const linkCache = {}
 
 try {
-  for (const sourceId of plan) {
+  for (const job of plan) {
+    const { sourceId } = job
     const source = SOURCES[sourceId]
     console.log(`\n${source.name}`)
     try {
-      linkCache[sourceId] ??= await source.links()
+      // --redo knows its link already
+      linkCache[sourceId] ??= job.url ? [] : await source.links()
     } catch (e) {
       console.log(`  list failed, skipping this source: ${e.message}`)
       continue
     }
     // Look at a few unseen articles and take the one with the best excerpt coverage.
     const candidates = []
-    for (const url of linkCache[sourceId]) {
+    for (const url of job.url ? [job.url] : linkCache[sourceId]) {
       if (candidates.length >= CANDIDATES_PER_SOURCE) break
-      if (seen[url]) continue
+      if (seen[url] && !job.url) continue
       seen[url] = { date: today(), result: 'looked at' }
       try {
         const c = await prepare(source, url)
@@ -265,7 +288,7 @@ try {
           console.log(`  skip ${url}: ${c.skip}`)
           continue
         }
-        if (c.coverageArticle < MIN_ARTICLE_COVERAGE) {
+        if (c.coverageArticle < MIN_ARTICLE_COVERAGE && !job.url) {
           console.log(`  skip ${url}: article coverage ${pct(c.coverageArticle)}`)
           continue
         }
@@ -298,18 +321,19 @@ try {
       continue
     }
     const { lesson, result, repaired, cost } = made
-    const kept = result.coverage >= GATE && result.questionsOk && result.missing.length === 0
+    const kept = result.coverage >= GATE && result.questionsOk && result.missing.length === 0 && result.overlap.ok
     report.push({ source: sourceId, url: cand.url, raw: cand.excerpt.coverage, final: result.coverage, kept, repaired, cost })
     console.log(`  adapted coverage ${pct(result.coverage)}${repaired ? ' after repair' : ''}${cost ? `, $${cost.toFixed(3)}` : ''} -> ${kept ? 'kept' : 'dropped'}`)
     if (!kept) {
       seen[cand.url].result = 'dropped'
       if (!result.questionsOk) console.log('  (questions were not valid)')
       if (result.missing.length) console.log(`  (no glossary entry for: ${result.missing.join(' ')})`)
+      if (!result.overlap.ok) console.log(`  (copies the original: ${describeOverlap(result.overlap)}; limit ${MAX_RUN} chars)`)
       continue
     }
 
     const slug = cand.url.match(/(\w+)(?:\/simp)?\/?$/)?.[1] || String(Date.now())
-    const id = `${today()}-${sourceId}-${slug}`
+    const id = job.id || `${today()}-${sourceId}-${slug}`
     const published = cand.art.published && !Number.isNaN(Date.parse(cand.art.published)) ? cand.art.published : null
     const article = {
       id,
@@ -326,6 +350,9 @@ try {
       coverage_raw: cand.excerpt.coverage,
       coverage_final: result.coverage,
       repaired,
+      // Copied word for word from the original (publish.mjs refuses an article over the limit)
+      overlap_longest: result.overlap.longest,
+      overlap_share: Number(result.overlap.share.toFixed(3)),
       // The owner's own rating of how well they understood it (not used yet; a later step asks)
       confidence: null,
       // The adapted lesson, in the same format as the app's other texts

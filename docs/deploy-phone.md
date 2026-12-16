@@ -13,8 +13,9 @@ your computer ──git push──▶ GitHub (main) ──auto──▶ Vercel b
 - It recognises Vite by itself: no build settings to type.
 - The free Hobby plan is meant for personal, non-commercial projects, which is what this is.
 - Every pull request gets its own preview link, so you can try a change on the phone before merging.
-- `vercel.json` in the repo holds the few settings it needs: send every page to `index.html`
-  (so the app always loads), and never cache the service worker file (so updates are found).
+- `vercel.json` in the repo holds the few settings it needs: never cache the service worker file
+  (so updates are found), and cache the build's fingerprinted files forever (they never change).
+  The app has no page addresses of its own (the tabs are inside one page), so no redirect rules.
 
 Netlify or Cloudflare Pages would work just as well; nothing here depends on Vercel except
 `vercel.json`.
@@ -51,9 +52,14 @@ Uninstalling the app or clearing Chrome's site data for the link deletes it.
 ## How updates arrive
 
 1. You merge a change on GitHub; Vercel publishes the new build.
-2. Next time you open the app on the phone (with a connection), it checks for a newer version and
-   downloads it in the background.
-3. When the download is done the app reloads once and shows **新版本 · New version loaded**.
+2. The app looks for a newer version when you open it, when you come back to it, and once an hour
+   while it stays open. It downloads in the background.
+3. The new version needs one reload, and the app never does that while you're using it (a quiz
+   half done would be lost):
+   - found before your first tap (usually right after opening) → it reloads at once;
+   - otherwise a note says **新版本 · New version ready** with a **Reload** button, and the app
+     also reloads by itself the next time you come back to it after a break of 5+ minutes.
+4. After the reload it shows **新版本 · New version loaded**.
 
 No reinstalling. If the phone is offline, the app opens the version it already has.
 If an update ever seems stuck, close the app fully (swipe it away) and open it again.
@@ -96,16 +102,25 @@ redeploys → phone reads.**
   `paragraphs` (the adapted text), `glossary`, `questions`, `newWords`, `names`. No `original`.
 - **Publishing step.** `npm run reader:publish` copies the local articles into that folder,
   keeping only the fields above (an allowlist, so any new private field stays private unless it
-  is added on purpose), drops glossary words that only appear in the original, and refuses to
-  write a file that still contains the original text.
-  `npm run reader:publish -- <id>` publishes just one article.
+  is added on purpose) and dropping glossary words that only appear in the original.
+- **Copyright check.** An adapted text that copies the original is still the original, so
+  `reader:publish` refuses an article whose adapted text, quiz or new-word list shares a run of
+  **15 or more characters** with an original sentence, or when more than **10%** of the adapted
+  text is copied (runs of 8+ characters). It prints the copied bit and publishes the others.
+  `reader:fetch` now tells Claude to rewrite every sentence (never copy one), checks the same
+  thing right after adapting, asks for one rewrite of copied sentences, and drops the article if
+  it still copies. To adapt a saved article again: `npm run reader:fetch -- --redo <id>`.
+- **Picking articles.** `<id>` is the file name in `src/data/local/articles/` without `.json`
+  (e.g. `2026-12-03-bbc-ck4gnjx4xee0o`). An id that doesn't exist is reported, not skipped silently.
 
 ### Manual run (works today)
 
 ```sh
 npm run reader:fetch          # on your computer: fetch + adapt with claude -p
 npm run dev                   # read them locally, with the originals; pick the good ones
-npm run reader:publish        # make the phone-safe copies
+npm run reader:publish -- 2026-12-16-bbc-abc123 2026-12-16-sspai-456789
+                              # phone-safe copies of the ones you picked (no ids = all of them);
+                              # any that copy the original are refused: --redo them or leave them out
 git checkout -b reader/2026-12-16
 git add src/data/published/articles
 git commit -m "Reader: articles for 2026-12-16"

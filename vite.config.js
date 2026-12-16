@@ -8,16 +8,16 @@ export default defineConfig({
     react(),
     // Makes the app installable on a phone and lets it work offline (see docs/deploy-phone.md).
     // The plugin writes the manifest and a service worker into the build. 'autoUpdate' means
-    // a new version downloads in the background and takes over by itself; src/main.jsx then
-    // shows a short "new version loaded" note.
+    // a new version downloads in the background and takes over by itself; src/pwa.js decides
+    // when to reload (never in the middle of a quiz) and shows a short "new version loaded" note.
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-64x64.png', 'apple-touch-icon.png'],
       manifest: {
         name: '慢慢来 manmanlai',
         short_name: '慢慢来',
         description: 'Chinese study app: HSK flashcards, reading and quizzes',
-        lang: 'zh-CN',
+        id: '/',
+        lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
