@@ -26,13 +26,18 @@ function toChunks(paragraph, glossary) {
   return chunks
 }
 
+// A paragraph that starts with the token '##' is a subheading inside the text.
+const HEADING = '##|'
+const isHeading = (paragraph) => paragraph.startsWith(HEADING)
+
 // Shows one text. Hover, tap or keyboard-focus a word to see its popup.
 // A text may have `notes`, one per paragraph: { translation, explanation }, shown under it.
 // A text may also have `translation`, one English string per paragraph. Then a button
 // shows it in a second column, to the right of the Chinese.
 export default function TextReader({ text }) {
   const { title, english, glossary, notes, translation } = text
-  const paragraphs = text.paragraphs.map((p) => toChunks(p, glossary))
+  const paragraphs = text.paragraphs.map((p) => toChunks(isHeading(p) ? p.slice(HEADING.length) : p, glossary))
+  const headings = text.paragraphs.map(isHeading)
   // A translation that doesn't match the text paragraph for paragraph would line up wrongly
   const hasTranslation = translation?.length === paragraphs.length
   const [showTranslation, setShowTranslation] = useState(false)
@@ -118,7 +123,7 @@ export default function TextReader({ text }) {
         {paragraphs.map((chunks, p) => (
           // One row per paragraph: the Chinese, and when the translation is on, the English beside it
           <div key={p} className="reading-row">
-            <p>
+            <p className={headings[p] ? 'reading-subheading' : undefined} role={headings[p] ? 'heading' : undefined} aria-level={headings[p] ? 3 : undefined}>
               {chunks.map((chunk, c) => (
                 <span key={c} className="reading-chunk">
                   {chunk.map((token, t) => {

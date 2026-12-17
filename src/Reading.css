@@ -38,6 +38,13 @@
   text-indent: 2em;
 }
 
+/* A subheading inside an article (a paragraph that starts with '##') */
+.reading-text p.reading-subheading {
+  margin: 20px 0 4px;
+  text-indent: 0;
+  font-weight: 700;
+}
+
 /* ---- Translation beside the text ---- */
 /* The button sits centred between the title and the text */
 .reading-translate {
